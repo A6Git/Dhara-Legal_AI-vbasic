@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dhara — Legal AI Platform</title>
+<style>
+:root{
+  --ink:#0f1114;--paper:#f5f0e8;--card:#ede7d8;--rule:#c8bfa8;
+  --gold:#8b6914;--goldl:#b8922a;--crimson:#6b1f1f;--criml:#8b3030;
+  --blue:#1a3f6b;--bluel:#1e5496;--muted:#5a5448;--mono:#ede7d8;
+  --green:#1a5c2a;--warn:#7a4a0a;--live:#d42020;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:Georgia,"Times New Roman",serif;background:var(--paper);color:var(--ink);font-size:15px;}
+input,select,button,textarea{font-family:inherit;}
+
+/* ── NEWS TICKER ── */
+.ticker-bar{
+  background:var(--ink);color:#e8e0d0;
+  height:36px;display:flex;align-items:center;
+  overflow:hidden;position:relative;z-index:300;
+}
+.ticker-label{
+  background:var(--live);color:#fff;
+  padding:0 14px;height:100%;display:flex;align-items:center;gap:6px;
+  font-family:"Courier New",monospace;font-size:11px;letter-spacing:.07em;
+  text-transform:uppercase;white-space:nowrap;flex-shrink:0;z-index:1;
+}
+.ticker-dot{width:7px;height:7px;background:#fff;border-radius:50%;animation:blink 1.2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.ticker-track{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent 0,#000 60px,#000 calc(100% - 60px),transparent 100%);}
+.ticker-inner{display:inline-flex;white-space:nowrap;animation:scroll 40s linear infinite;}
+.ticker-inner:hover{animation-play-state:paused;}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-item{
+  font-family:"Courier New",monospace;font-size:11.5px;
+  padding:0 32px;cursor:pointer;color:#e8e0d0;
+}
+.ticker-item:hover{color:var(--goldl);}
+.ticker-item .src{color:var(--goldl);margin-right:4px;}
+
+/* ── HEADER ── */
+.header{
+  background:var(--ink);color:var(--paper);
+  padding:0 24px;display:flex;align-items:center;
+  justify-content:space-between;height:52px;
+  border-bottom:3px solid var(--gold);
+  position:sticky;top:36px;z-index:200;
+}
+.logo{font-size:21px;font-style:italic;letter-spacing:.04em;}
+.logo span{color:var(--goldl);}
+.logo-sub{font-family:"Courier New",monospace;font-size:9.5px;color:#a09880;letter-spacing:.1em;text-transform:uppercase;margin-top:1px;}
+.angel-float{
+  position:fixed;
+  bottom:28px;
+  right:24px;
+  width:62px;
+  z-index:9999;
+  cursor:grab;
+  filter:drop-shadow(0 3px 8px rgba(139,105,20,0.25));
+  animation:angelFloat 4s ease-in-out infinite;
+  user-select:none;
+  touch-action:none;
+}
+.angel-float.dragging{
+  cursor:grabbing;
+  animation:none;
+  filter:drop-shadow(0 6px 16px rgba(139,105,20,0.4));
+}
+@keyframes angelFloat{
+  0%,100%{transform:translateY(0px);}
+  50%{transform:translateY(-7px);}
+}
+
+
+.live-badge{display:flex;align-items:center;gap:5px;font-family:"Courier New",monospace;font-size:10.5px;color:#4ddb6e;}
+.live-dot{width:6px;height:6px;background:#4ddb6e;border-radius:50%;animation:blink 2s infinite;}
+
+/* ── AUTH HEADER BUTTONS ── */
+/* ── 3D EMBOSSED BUTTON BASE ── */
+.auth-btn{
+  font-family:"Courier New",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  padding:7px 16px;cursor:pointer;
+  background:linear-gradient(180deg,#3a3a3a 0%,#1a1a1a 100%);
+  color:var(--paper);
+  border:none;
+  border-radius:3px;
+  box-shadow:0 4px 0 #000, 0 5px 6px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12);
+  transform:translateY(0);
+  transition:transform .08s, box-shadow .08s;
+  position:relative;
+}
+.auth-btn:hover{background:linear-gradient(180deg,#484848 0%,#282828 100%);}
+.auth-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #000, 0 2px 3px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.08);}
+.auth-btn.primary{
+  background:linear-gradient(180deg,var(--criml) 0%,var(--crimson) 60%,#4a1515 100%);
+  box-shadow:0 4px 0 #2a0808, 0 5px 6px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
+}
+.auth-btn.primary:hover{background:linear-gradient(180deg,#a03838 0%,var(--criml) 60%,#5a1818 100%);}
+.auth-btn.primary:active{transform:translateY(3px);box-shadow:0 1px 0 #2a0808,0 2px 3px rgba(0,0,0,.3);}
+
+/* ── LAYOUT ── */
+.layout{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 88px);}
+@media(max-width:720px){.layout{grid-template-columns:1fr;}}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  background:var(--card);border-right:1px solid var(--rule);
+  padding:20px 16px;position:sticky;top:88px;
+  height:calc(100vh - 88px);overflow-y:auto;
+  display:flex;flex-direction:column;gap:18px;
+}
+.sidebar-sec{font-family:"Courier New",monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:7px;}
+.nav-btn{
+  display:block;width:100%;text-align:left;
+  padding:10px 14px;font-family:"Courier New",monospace;font-size:11.5px;
+  color:var(--muted);cursor:pointer;letter-spacing:.03em;
+  background:linear-gradient(180deg,#e8e0ce 0%,#d8d0be 100%);
+  border:1px solid #b8af9a;
+  border-radius:4px;
+  margin-bottom:5px;
+  box-shadow:0 3px 0 #a09888, 0 4px 5px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.6);
+  transform:translateY(0);
+  transition:transform .08s, box-shadow .08s;
+  position:relative;
+}
+.nav-btn.active{
+  color:var(--paper);
+  background:linear-gradient(180deg,var(--criml) 0%,var(--crimson) 60%,#4a1515 100%);
+  border-color:#3a1010;
+  box-shadow:0 3px 0 #2a0808, 0 4px 5px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.15);
+}
+.nav-btn:hover:not(.active){
+  background:linear-gradient(180deg,#f0e8d6 0%,#e0d8c6 100%);
+  color:var(--ink);
+  transform:translateY(-1px);
+  box-shadow:0 4px 0 #a09888, 0 5px 6px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.nav-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a09888, 0 2px 3px rgba(0,0,0,.1), inset 0 1px 0 rgba(255,255,255,.4);}
+
+/* user card in sidebar */
+.user-card{
+  border:1px solid var(--rule);background:var(--paper);padding:14px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
+}
+.avatar{
+  width:52px;height:52px;border-radius:50%;background:var(--crimson);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;color:#fff;font-weight:bold;
+}
+.user-name{font-size:14px;font-weight:bold;}
+.user-role{font-family:"Courier New",monospace;font-size:10px;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;}
+.user-email{font-family:"Courier New",monospace;font-size:10px;color:var(--muted);}
+.logout-btn{
+  font-family:"Courier New",monospace;font-size:10px;letter-spacing:.05em;text-transform:uppercase;
+  padding:6px 12px;cursor:pointer;width:100%;margin-top:6px;
+  background:linear-gradient(180deg,#eee6d4 0%,#d8d0be 100%);
+  color:var(--muted);
+  border:1px solid #b8af9a;
+  border-radius:3px;
+  box-shadow:0 3px 0 #a09888, 0 4px 4px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.6);
+  transition:transform .08s, box-shadow .08s;
+}
+.logout-btn:hover{color:var(--crimson);border-color:var(--crimson);transform:translateY(-1px);box-shadow:0 4px 0 #7a1010,0 5px 5px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.5);}
+.logout-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a09888,inset 0 1px 0 rgba(0,0,0,.05);}
+
+/* adv panel */
+.adv-toggle-row{display:flex;align-items:center;justify-content:space-between;}
+.toggle{width:36px;height:20px;background:var(--rule);border-radius:10px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.toggle.on{background:var(--gold);}
+.toggle::after{content:'';position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.toggle.on::after{transform:translateX(16px);}
+.adv-card{background:var(--paper);border:1px solid var(--rule);padding:10px;margin-bottom:7px;font-size:12px;}
+.adv-name{font-weight:bold;font-size:12px;margin-bottom:1px;}
+.adv-spec{font-family:"Courier New",monospace;font-size:9.5px;color:var(--gold);margin-bottom:7px;}
+.adv-card select{width:100%;font-family:"Courier New",monospace;font-size:10.5px;padding:4px 6px;background:var(--mono);border:1px solid var(--rule);color:var(--ink);margin-bottom:5px;}
+.adv-vote-btn{width:100%;font-family:"Courier New",monospace;font-size:10px;padding:7px 5px;border-radius:3px;background:linear-gradient(180deg,#2a2a2a 0%,var(--ink) 100%);color:var(--paper);border:none;cursor:pointer;text-transform:uppercase;letter-spacing:.04em;box-shadow:0 3px 0 #000,0 4px 5px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .08s,box-shadow .08s;}
+.adv-vote-btn:hover{transform:translateY(-1px);box-shadow:0 4px 0 #000,0 5px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);}
+.adv-vote-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #000;}
+.adv-voted{font-family:"Courier New",monospace;font-size:10px;color:var(--green);}
+
+/* ── MAIN ── */
+.main{padding:24px 28px 60px;max-width:820px;}
+
+/* ── AUTH MODAL OVERLAY ── */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;
+  display:none;align-items:center;justify-content:center;
+}
+.overlay.show{display:flex;}
+.modal{
+  background:var(--paper);border:1px solid var(--ink);
+  width:460px;max-width:95vw;padding:32px 36px;position:relative;
+}
+.modal h2{font-size:22px;font-weight:400;margin-bottom:4px;}
+.modal .modal-sub{font-family:"Courier New",monospace;font-size:10.5px;color:var(--muted);margin-bottom:24px;}
+.modal-close{position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);}
+.modal-close:hover{color:var(--ink);}
+
+.field{margin-bottom:14px;}
+.field label{font-family:"Courier New",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:5px;}
+.field input,.field select{
+  width:100%;padding:11px 13px;font-family:Georgia,serif;font-size:14px;
+  background:#fff;border:1px solid var(--rule);border-bottom:2px solid var(--ink);
+  color:var(--ink);outline:none;
+}
+.field input:focus{border-bottom-color:var(--crimson);}
+.field select{font-size:13px;}
+
+.modal-btn{
+  width:100%;padding:13px;font-family:"Courier New",monospace;font-size:13px;
+  letter-spacing:.07em;text-transform:uppercase;cursor:pointer;border:none;border-radius:3px;
+  background:linear-gradient(180deg,var(--criml) 0%,var(--crimson) 60%,#4a1515 100%);
+  color:#fff;margin-top:4px;
+  box-shadow:0 5px 0 #2a0808,0 6px 8px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.15);
+  transition:transform .08s,box-shadow .08s;
+}
+.modal-btn:hover{background:linear-gradient(180deg,#b03a3a 0%,var(--criml) 100%);transform:translateY(-1px);box-shadow:0 6px 0 #2a0808,0 7px 9px rgba(0,0,0,.35);}
+.modal-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #2a0808;}
+
+.divider-or{
+  display:flex;align-items:center;gap:12px;margin:18px 0;
+  font-family:"Courier New",monospace;font-size:10px;color:var(--muted);
+}
+.divider-or::before,.divider-or::after{content:'';flex:1;height:1px;background:var(--rule);}
+
+.google-btn{
+  width:100%;padding:12px;background:#fff;border:1px solid var(--rule);
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  cursor:pointer;font-family:"Courier New",monospace;font-size:12px;letter-spacing:.04em;
+  color:var(--ink);
+}
+.google-btn:hover{background:#f8f5ef;border-color:var(--gold);}
+.google-icon{width:18px;height:18px;}
+
+.modal-switch{
+  text-align:center;margin-top:16px;
+  font-family:"Courier New",monospace;font-size:11px;color:var(--muted);
+}
+.modal-switch a{color:var(--blue);cursor:pointer;text-decoration:underline;}
+
+/* ── SEARCH ZONE ── */
+.search-zone{margin-bottom:24px;}
+.zone-label{font-family:"Courier New",monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:7px;}
+.search-row{display:flex;border:2px solid var(--ink);}
+.search-row input{
+  flex:1;font-family:Georgia,serif;font-size:15px;
+  padding:13px 15px;background:#fff;border:none;color:var(--ink);outline:none;
+}
+.search-row input::placeholder{color:#aaa;font-style:italic;}
+.search-btn{
+  font-family:"Courier New",monospace;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;
+  padding:0 24px;cursor:pointer;white-space:nowrap;
+  background:linear-gradient(180deg,var(--criml) 0%,var(--crimson) 60%,#4a1515 100%);
+  color:#fff;border:none;
+  box-shadow:0 4px 0 #2a0808,0 5px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15);
+  transition:transform .08s,box-shadow .08s;
+}
+.search-btn:hover{background:linear-gradient(180deg,#b03a3a 0%,var(--criml) 100%);transform:translateY(-1px);box-shadow:0 5px 0 #2a0808,0 6px 7px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.2);}
+.search-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #2a0808,inset 0 2px 4px rgba(0,0,0,.2);}
+.search-btn:disabled{background:var(--rule);box-shadow:none;cursor:not-allowed;transform:none;}
+.hint{font-family:"Courier New",monospace;font-size:10px;color:var(--muted);margin-top:6px;}
+
+/* ── PANELS ── */
+.panel{display:none;}
+.panel.active{display:block;animation:fadein .2s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.panel-hdr{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;border-bottom:1px solid var(--rule);padding-bottom:11px;}
+.panel-hdr h2{font-size:19px;font-weight:400;}
+.sec-badge{font-family:"Courier New",monospace;font-size:9.5px;color:var(--gold);border:1px solid var(--gold);padding:2px 7px;}
+.panel-desc{font-size:13.5px;color:var(--muted);margin-bottom:18px;line-height:1.65;}
+
+/* ── AI OUTPUT ── */
+.ai-box{
+  border:1px solid var(--rule);background:#fff;
+  padding:18px 20px;font-size:13.5px;line-height:1.8;
+  white-space:pre-wrap;color:var(--ink);min-height:60px;
+}
+.ai-box.loading{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 20px;background:transparent;border:none;min-height:220px;
+}
+.scales-loader svg{width:220px;height:auto;}
+.scales-msg{font-family:"Courier New",monospace;font-size:11.5px;letter-spacing:.08em;
+  color:#8b6914;text-transform:uppercase;margin-top:8px;text-align:center;}
+.ai-box.error{color:var(--crimson);font-family:"Courier New",monospace;font-size:12px;}
+.sub-lbl{font-family:"Courier New",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+
+/* ── VERDICT CARDS ── */
+.vcard{border:1px solid var(--rule);background:#fff;margin-bottom:14px;}
+.vcard-hd{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;padding:13px 17px;border-bottom:1px solid var(--rule);background:var(--card);}
+.vrank{font-family:"Courier New",monospace;font-size:21px;color:var(--gold);font-weight:bold;text-align:center;}
+.vtitle{font-size:14.5px;font-weight:bold;}
+.vconf{font-family:"Courier New",monospace;font-size:10px;color:var(--muted);text-align:right;}
+.vconf .cval{display:block;font-size:17px;color:var(--gold);font-weight:bold;}
+.vbody{padding:14px 17px;font-size:13px;line-height:1.75;}
+.vmeta{padding:9px 17px;border-top:1px solid var(--rule);font-family:"Courier New",monospace;font-size:10px;color:var(--muted);background:#fafaf8;}
+.sel-btn{
+  font-family:"Courier New",monospace;font-size:10px;padding:7px 16px;
+  background:linear-gradient(180deg,#2a5898 0%,var(--blue) 60%,#102848 100%);
+  color:#fff;border:none;cursor:pointer;text-transform:uppercase;letter-spacing:.04em;border-radius:3px;
+  box-shadow:0 4px 0 #0a1828,0 5px 6px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12);
+  transition:transform .08s,box-shadow .08s;
+}
+.sel-btn:hover{transform:translateY(-1px);box-shadow:0 5px 0 #0a1828,0 6px 7px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15);}
+.sel-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0a1828,inset 0 2px 3px rgba(0,0,0,.2);}
+
+/* ── CASE FILE ── */
+.cf-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;}
+@media(max-width:600px){.cf-grid{grid-template-columns:1fr;}}
+.cf-sec{font-family:"Courier New",monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--crimson);border-bottom:1px solid var(--crimson);padding-bottom:4px;margin-bottom:10px;grid-column:1/-1;}
+.fld{display:flex;flex-direction:column;gap:4px;}
+.fld label{font-family:"Courier New",monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);}
+.fld input{padding:9px 11px;background:#fff;border:1px solid var(--rule);border-bottom:2px solid var(--ink);font-size:13.5px;color:var(--ink);outline:none;}
+.fld input:focus{border-bottom-color:var(--crimson);}
+.primary-btn{
+  font-family:"Courier New",monospace;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;
+  padding:12px 26px;cursor:pointer;border:none;border-radius:3px;
+  background:linear-gradient(180deg,var(--criml) 0%,var(--crimson) 60%,#4a1515 100%);
+  color:#fff;
+  box-shadow:0 5px 0 #2a0808,0 6px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15);
+  transition:transform .08s,box-shadow .08s;
+}
+.primary-btn:hover{background:linear-gradient(180deg,#b03a3a 0%,var(--criml) 100%);transform:translateY(-1px);box-shadow:0 6px 0 #2a0808,0 7px 9px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.2);}
+.primary-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #2a0808,inset 0 2px 4px rgba(0,0,0,.2);}
+.primary-btn:disabled{background:var(--rule);box-shadow:none;cursor:not-allowed;transform:none;}
+.casefile-out{font-family:"Courier New",monospace;font-size:12px;white-space:pre-wrap;background:#fff;border:1px solid var(--rule);padding:20px;line-height:1.85;margin-top:18px;}
+
+/* ── TALLY ── */
+.tally-row{display:grid;grid-template-columns:1fr 38px;align-items:center;gap:10px;margin-bottom:11px;font-size:13px;}
+.tbar{height:5px;background:var(--mono);margin-top:3px;}
+.tbar-fill{height:100%;background:var(--gold);transition:width .4s;}
+.tcnt{font-family:"Courier New",monospace;font-size:11px;color:var(--muted);text-align:right;}
+
+/* ── PROFILE PANEL ── */
+.profile-hdr{display:flex;align-items:center;gap:18px;margin-bottom:22px;}
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:var(--crimson);display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;font-weight:bold;flex-shrink:0;}
+.profile-meta .pname{font-size:19px;font-weight:bold;}
+.profile-meta .prole{font-family:"Courier New",monospace;font-size:11px;color:var(--gold);margin-top:2px;letter-spacing:.05em;text-transform:uppercase;}
+.profile-meta .pemail{font-family:"Courier New",monospace;font-size:11px;color:var(--muted);margin-top:1px;}
+.profile-stat-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:24px;}
+.pstat{border:1px solid var(--rule);background:var(--card);padding:12px 18px;text-align:center;min-width:90px;}
+.pstat .pval{font-size:22px;font-weight:bold;font-family:"Courier New",monospace;color:var(--gold);}
+.pstat .plbl{font-family:"Courier New",monospace;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-top:2px;}
+
+/* ── ADVOCATE PROFILE EXTENSIONS ── */
+.bci-verify-box{border:1px solid var(--rule);background:#fff;padding:18px 20px;margin-bottom:18px;}
+.bci-verify-box .bci-title{font-family:"Courier New",monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.bci-id-row{display:flex;gap:0;border:2px solid var(--ink);margin-bottom:10px;}
+.bci-id-row input{flex:1;padding:11px 13px;background:#fff;border:none;font-size:14px;color:var(--ink);outline:none;font-family:"Courier New",monospace;letter-spacing:.05em;}
+.bci-verify-btn{font-family:"Courier New",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:0 18px;background:linear-gradient(180deg,#2a5898 0%,var(--blue) 60%,#102848 100%);color:#fff;border:none;cursor:pointer;white-space:nowrap;box-shadow:0 4px 0 #0a1828,0 5px 6px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .08s,box-shadow .08s;}
+.bci-verify-btn:hover{transform:translateY(-1px);box-shadow:0 5px 0 #0a1828,0 6px 7px rgba(0,0,0,.35);}
+.bci-verify-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0a1828;}
+.bci-verify-btn:disabled{background:var(--rule);box-shadow:none;cursor:not-allowed;transform:none;}
+.bci-status{font-family:"Courier New",monospace;font-size:11.5px;padding:10px 13px;}
+.bci-status.pending{color:var(--warn);background:#fdf6ee;border:1px solid #c9a03a;}
+.bci-status.checking{color:var(--blue);background:#eef3fb;border:1px solid #a0b8d8;}
+.bci-status.verified{color:var(--green);background:#eef7f0;border:1px solid #7abf8a;}
+.bci-status.failed{color:var(--crimson);background:#fdf0f0;border:1px solid #d4a0a0;}
+.verified-badge{display:inline-flex;align-items:center;gap:6px;background:var(--green);color:#fff;font-family:"Courier New",monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;margin-bottom:14px;}
+.committee-member-card{border:2px solid var(--gold);background:#fdf8ee;padding:18px 20px;margin-bottom:18px;}
+.cm-badge{display:inline-flex;align-items:center;gap:8px;font-family:"Courier New",monospace;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);padding:4px 12px;margin-bottom:12px;}
+.cm-stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;}
+.cm-stat{background:rgba(139,105,20,.1);padding:8px 14px;text-align:center;border:1px solid rgba(139,105,20,.2);}
+.cm-stat .cv{font-family:"Courier New",monospace;font-size:18px;font-weight:bold;color:var(--gold);}
+.cm-stat .cl{font-family:"Courier New",monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+.join-committee-btn{width:100%;padding:13px;font-family:"Courier New",monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;border:none;border-radius:3px;background:linear-gradient(180deg,#b8922a 0%,var(--gold) 60%,#5a4410 100%);color:#fff;margin-top:8px;box-shadow:0 5px 0 #3a2a08,0 6px 8px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .08s,box-shadow .08s;}
+.join-committee-btn:hover{background:linear-gradient(180deg,#c8a23a 0%,var(--goldl) 100%);transform:translateY(-1px);box-shadow:0 6px 0 #3a2a08,0 7px 9px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);}
+.join-committee-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #3a2a08,inset 0 2px 3px rgba(0,0,0,.15);}
+.spec-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;margin-bottom:14px;}
+.spec-tag{font-family:"Courier New",monospace;font-size:10.5px;padding:4px 10px;border:1px solid var(--rule);background:var(--card);color:var(--muted);cursor:pointer;}
+.spec-tag.selected{border-color:var(--crimson);background:#fdf0f0;color:var(--crimson);}
+.case-history-item{border-bottom:1px solid var(--rule);padding:10px 0;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;}
+.case-history-item:last-child{border-bottom:none;}
+.ch-title{font-size:13px;font-weight:bold;margin-bottom:2px;}
+.ch-meta{font-family:"Courier New",monospace;font-size:10px;color:var(--muted);}
+.ch-status{font-family:"Courier New",monospace;font-size:10px;padding:3px 8px;border:1px solid var(--rule);}
+.ch-status.voted{border-color:var(--green);color:var(--green);}
+.ch-status.pending{border-color:var(--warn);color:var(--warn);}
+.notif-dot{display:inline-block;width:8px;height:8px;background:var(--live);border-radius:50%;margin-left:4px;animation:blink 1.5s infinite;}
+.profile-tabs{display:flex;gap:0;border-bottom:2px solid var(--ink);margin-bottom:20px;}
+.ptab{font-family:"Courier New",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:9px 18px;background:var(--card);border:1px solid var(--rule);border-bottom:none;cursor:pointer;color:var(--muted);position:relative;top:2px;}
+.ptab.active{background:var(--paper);color:var(--ink);border-color:var(--ink);font-weight:bold;}
+.section-card{border:1px solid var(--rule);background:#fff;padding:16px 18px;margin-bottom:12px;}
+.section-card .sc-title{font-family:"Courier New",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+
+/* ── BACK BUTTON & BREADCRUMB ── */
+.back-bar{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 0 16px;margin-bottom:4px;
+  border-bottom:1px solid var(--rule);
+}
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:"Courier New",monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+  padding:7px 14px;cursor:pointer;border-radius:3px;
+  background:linear-gradient(180deg,#eee6d4 0%,#d8d0be 100%);
+  color:var(--ink);
+  border:1px solid #b8af9a;
+  box-shadow:0 3px 0 #a09888,0 4px 5px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.6);
+  transition:transform .08s,box-shadow .08s;
+}
+.back-btn:hover{background:linear-gradient(180deg,#f0e8d6 0%,#e0d8c6 100%);transform:translateY(-1px);box-shadow:0 4px 0 #a09888,0 5px 6px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.7);}
+.back-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #a09888,inset 0 1px 0 rgba(0,0,0,.05);}
+.breadcrumb{font-family:"Courier New",monospace;font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:6px;}
+.breadcrumb .bc-sep{color:var(--rule);}
+.breadcrumb .bc-cur{color:var(--gold);}
+
+/* ── MISC ── */
+.notice{border:1px solid #c9a03a;background:#fdf6ee;padding:11px 14px;font-family:"Courier New",monospace;font-size:11px;color:var(--warn);line-height:1.6;margin-bottom:14px;}
+.empty{border:1px dashed var(--rule);padding:26px;text-align:center;font-family:"Courier New",monospace;font-size:11.5px;color:var(--muted);}
+hr.div{border:none;border-top:1px solid var(--rule);margin:18px 0;}
+</style>
+</head>
+<body>
+
+<!-- ── LIVE NEWS TICKER ── -->
+<div class="ticker-bar">
+  <div class="ticker-label">
+    <div class="ticker-dot"></div>
+    Live Law
+  </div>
+  <div class="ticker-track">
+    <div class="ticker-inner" id="tickerInner">
+      <span class="ticker-item"><span class="src">LiveLaw ·</span> Loading today's legal news…</span>
+      <span class="ticker-item"><span class="src">Bar&Bench ·</span> Fetching Supreme Court updates…</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── HEADER ── -->
+<header class="header">
+  <div>
+    <div class="logo">Dhara <span>Legal AI</span></div>
+    <div class="logo-sub">IPC · BNS · Live Platform</div>
+  </div>
+  <div class="header-right" style="display:flex;align-items:center;gap:12px;">
+    <div class="live-badge"><div class="live-dot"></div>Engine Live</div>
+    <div id="headerAuthBtns">
+      <button class="auth-btn" onclick="showModal('login')">Sign in</button>
+      <button class="auth-btn primary" onclick="showModal('register')">Register</button>
+    </div>
+    <div id="headerUserInfo" style="display:none;">
+      <button class="auth-btn" onclick="switchTab('profile',document.querySelector('[data-tab=profile]'))">My Profile</button>
+    </div>
+  </div>
+</header>
+
+<!-- ── AUTH MODAL ── -->
+<div class="overlay" id="authOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2 id="modalTitle">Sign in to Dhara</h2>
+    <div class="modal-sub" id="modalSub">Access the full legal AI engine and save your case history.</div>
+
+    <!-- Google sign-in -->
+    <button class="google-btn" onclick="mockGoogleAuth()">
+      <svg class="google-icon" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continue with Google
+    </button>
+
+    <div class="divider-or">or use email</div>
+
+    <div id="loginForm">
+      <div class="field"><label>Email address</label><input type="email" id="loginEmail" placeholder="you@example.com"></div>
+      <div class="field"><label>Password</label><input type="password" id="loginPwd" placeholder="••••••••"></div>
+      <button class="modal-btn" onclick="mockEmailAuth('login')">Sign in</button>
+      <div class="modal-switch">No account? <a onclick="toggleModalMode('register')">Register here</a></div>
+    </div>
+
+    <div id="registerForm" style="display:none;">
+      <div class="field"><label>Full name</label><input type="text" id="regName" placeholder="Your full name"></div>
+      <div class="field"><label>Email address</label><input type="email" id="regEmail" placeholder="you@example.com"></div>
+      <div class="field"><label>Password</label><input type="password" id="regPwd" placeholder="Create a password"></div>
+      <div class="field">
+        <label>I am registering as</label>
+        <select id="regRole">
+          <option value="public">Public — seeking legal information</option>
+          <option value="advocate">Advocate / Legal professional</option>
+          <option value="student">Law student / Researcher</option>
+        </select>
+      </div>
+      <div id="barCouncilField" style="display:none;">
+        <div class="field"><label>Bar Council enrolment number</label><input type="text" id="regBar" placeholder="e.g. TN/1234/2010"></div>
+      </div>
+      <button class="modal-btn" onclick="mockEmailAuth('register')">Create account</button>
+      <div class="modal-switch">Already have an account? <a onclick="toggleModalMode('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── LAYOUT ── -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div id="sidebarUserCard" style="display:none;"></div>
+
+    <div>
+      <div class="sidebar-sec" id="navLabel">Navigation</div>
+      <nav id="sidebarNav">
+        <!-- rendered by buildSidebarNav() after login -->
+        <button class="nav-btn active" data-tab="search" onclick="switchTab('search',this)">⌕ Section Search</button>
+        <button class="nav-btn" data-tab="library" onclick="switchTab('library',this)">📚 Law Library</button>
+      </nav>
+    </div>
+
+    <div style="border-top:1px solid var(--rule);padding-top:16px;" id="advPanelZone" style="display:none;">
+      <div class="adv-toggle-row" style="margin-bottom:10px;">
+        <div class="sidebar-sec" style="margin:0;">Advisory Panel</div>
+        <div class="toggle" id="advToggle" onclick="toggleAdvocates()"></div>
+      </div>
+      <div id="advocateList" style="display:none;"></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- LAW LIBRARY -->
+    <div class="panel" id="panel-library">
+      <div class="back-bar" id="libraryBackBar" style="display:none;">
+        <button class="back-btn" onclick="goBack()">← Back</button>
+        <div class="breadcrumb" id="libraryBreadcrumb"></div>
+      </div>
+      <div class="panel-hdr"><span class="sec-badge">§0</span><h2>Law Library</h2></div>
+      <p class="panel-desc">Browse IPC ↔ BNS section cross-references and offence categories. No login required — open to everyone.</p>
+      <div id="libraryContent"></div>
+    </div>
+
+    <!-- §1 SEARCH -->
+    <div class="panel active" id="panel-search">
+      <div class="panel-hdr"><span class="sec-badge">§1</span><h2>Search &amp; Analyze</h2></div>
+      <p class="panel-desc">Type a section number, keyword, or describe what happened in plain language. The AI reads your full sentence and finds every matching IPC/BNS section with elements, punishment, and bail status.</p>
+      <div class="notice">Research tool — not legal advice. Not stored or transmitted. Verify everything with a licensed advocate.</div>
+      <div class="search-zone">
+        <div class="zone-label">Describe the incident or search any section / keyword</div>
+        <div class="search-row">
+          <input type="text" id="mainSearch" placeholder="e.g. my husband beats me everyday, he is a drug addict  —  or: 302, cheating, dowry, murder…" autocomplete="off">
+          <button class="search-btn" id="searchBtn" onclick="runSearch()">Search</button>
+        </div>
+        <div class="hint">Enter or click Search — the AI engine reads your full sentence.</div>
+      </div>
+      <div id="searchResult"></div>
+    </div>
+
+    <!-- §2 VERDICT -->
+    <div class="panel" id="panel-verdict">
+      <div class="panel-hdr"><span class="sec-badge">§2</span><h2>Verdict Suggestions</h2></div>
+      <p class="panel-desc">Ranked outcome options based on precedent patterns. Human-selectable — nothing here is final on its own.</p>
+      <div id="verdictResult"><div class="empty">Run §1 first — verdict options are generated from your search results.</div></div>
+    </div>
+
+    <!-- §3 CASE FILE -->
+    <div class="panel" id="panel-casefile">
+      <div class="panel-hdr"><span class="sec-badge">§3</span><h2>Case File Prep</h2></div>
+      <p class="panel-desc">Fill in party details. The AI assembles a structured draft complaint. Nothing transmitted — runs in your browser only.</p>
+      <div class="cf-grid">
+        <div class="cf-sec">Applicant (Complainant)</div>
+        <div class="fld"><label>Full name</label><input id="ap_name" placeholder="Name as per ID"></div>
+        <div class="fld"><label>Age</label><input id="ap_age" type="number" placeholder="Age"></div>
+        <div class="fld"><label>Address</label><input id="ap_addr" placeholder="Full address"></div>
+        <div class="fld"><label>Contact</label><input id="ap_phone" placeholder="Phone / email"></div>
+        <div class="cf-sec">Opposite Party</div>
+        <div class="fld"><label>Full name</label><input id="op_name" placeholder="Name"></div>
+        <div class="fld"><label>Age</label><input id="op_age" type="number" placeholder="Age"></div>
+        <div class="fld"><label>Relationship</label><input id="op_rel" placeholder="e.g. Husband, neighbour"></div>
+        <div class="fld"><label>Address</label><input id="op_addr" placeholder="Address if known"></div>
+      </div>
+      <button class="primary-btn" id="casefileBtn" onclick="generateCasefile()">Generate Draft Case File</button>
+      <div id="casefileOutput"></div>
+    </div>
+
+    <!-- §4 COMMITTEE — advocate only -->
+    <div class="panel" id="panel-committee">
+      <div class="panel-hdr"><span class="sec-badge">§4</span><h2>Advisory Committee <span class="notif-dot" id="committeeNotifDot" style="display:none;"></span></h2></div>
+      <div id="committeeGate"></div>
+    </div>
+
+    <!-- §5 PROFILE -->
+    <div class="panel" id="panel-profile">
+      <div class="panel-hdr"><span class="sec-badge">§5</span><h2>My Profile</h2></div>
+      <div id="profileContent"><div class="empty">Sign in or register to view your profile.</div></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── STATE ─────────────────────────────────────────
+let currentFacts='', currentSections='', currentVerdictOptions=[];
+let advocatesEnabled=false, advocateVotes={};
+let currentUser=null;
+let navHistory=[];
+
+const ADVOCATES=[
+  {id:'a1',name:'Adv. R. Krishnamurthy',spec:'Criminal Defence · Trial Courts'},
+  {id:'a2',name:'Adv. Meera Pillai',spec:'Financial Fraud & Cheating'},
+  {id:'a3',name:'Adv. S. Vignesh',spec:'Family & Matrimonial'},
+  {id:'a4',name:'Adv. Farhana Ali',spec:'Constitutional & Appellate'}
+];
+
+const TAB_LABELS={
+  library:'Law Library',search:'Section Search',casefile:'Case File',
+  verdict:'Verdict Suggestions',committee:'Advisory Committee',profile:'My Profile'
+};
+
+function goBack(){
+  if(navHistory.length<2) return;
+  navHistory.pop();
+  const prev=navHistory.pop();
+  switchTab(prev, document.querySelector('[data-tab="'+prev+'"]'));
+}
+
+function updateBackBar(currentId){
+  // Remove any existing floating back btn from all panels
+  document.querySelectorAll('.floating-back').forEach(e=>e.remove());
+  if(navHistory.length<2) return;
+  const prev=navHistory[navHistory.length-2];
+  if(!prev||prev===currentId) return;
+  const panel=document.getElementById('panel-'+currentId);
+  if(!panel) return;
+  const floatBtn=document.createElement('div');
+  floatBtn.className='floating-back';
+  floatBtn.style.cssText='display:inline-flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--rule);width:100%;';
+  floatBtn.innerHTML='<button class="back-btn" onclick="goBack()">&#8592; '+
+    (TAB_LABELS[prev]||prev)+'</button>'+
+    '<span style="font-family:\'Courier New\',monospace;font-size:10.5px;color:var(--muted);">'+
+    (TAB_LABELS[prev]||prev)+' <span style="color:var(--rule);">&#8250;</span> <span style="color:var(--gold);">'+
+    (TAB_LABELS[currentId]||currentId)+'</span></span>';
+  panel.insertBefore(floatBtn, panel.firstChild);
+}
+
+// ── ROLE DEFINITIONS ──────────────────────────────
+// public / student : Library, Search, Case File, Profile
+// advocate (unverified) : + Verdict Suggestions
+// advocate (BCI verified + committee member) : + Advisory Committee voting
+
+function buildSidebarNav(){
+  const u=currentUser;
+  const isAdv=u&&u.role==='advocate';
+  const isCommMember=u&&u.committeeVerified;
+  const nav=document.getElementById('sidebarNav');
+  const advZone=document.getElementById('advPanelZone');
+
+  nav.innerHTML=`
+    <button class="nav-btn" data-tab="library" onclick="switchTab('library',this)">📚 Law Library</button>
+    <button class="nav-btn" data-tab="search" onclick="switchTab('search',this)">⌕ Section Search</button>
+    ${u?`<button class="nav-btn" data-tab="casefile" onclick="switchTab('casefile',this)">📋 Case File</button>`:''}
+    ${isAdv?`<button class="nav-btn" data-tab="verdict" onclick="switchTab('verdict',this)">⚖ Verdict Suggestions</button>`:''}
+    ${isCommMember?`<button class="nav-btn" data-tab="committee" onclick="switchTab('committee',this)">👥 Committee <span class="notif-dot"></span></button>`:''}
+    ${u?`<button class="nav-btn" data-tab="profile" onclick="switchTab('profile',this)">👤 My Profile</button>`:''}
+  `;
+
+  // Advisory panel toggle: only visible to advocates who are committee members
+  advZone.style.display=isCommMember?'block':'none';
+
+  // activate first visible button
+  const first=nav.querySelector('.nav-btn');
+  if(first) first.classList.add('active');
+}
+
+// ── TABS ──────────────────────────────────────────
+function switchTab(id,btn){
+  // Role gate checks
+  if(id==='verdict' && (!currentUser||currentUser.role!=='advocate')){
+    showRoleGate('verdict'); return;
+  }
+  if(id==='committee' && (!currentUser||!currentUser.committeeVerified)){
+    showRoleGate('committee'); return;
+  }
+  if((id==='casefile'||id==='profile') && !currentUser){
+    showModal('login'); return;
+  }
+
+  // Track navigation history (keep last 10, avoid duplicate consecutive)
+  if(navHistory[navHistory.length-1]!==id){
+    navHistory.push(id);
+    if(navHistory.length>10) navHistory.shift();
+  }
+
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+
+  if(id==='committee') renderCommitteeGate();
+  if(id==='profile')   renderProfile();
+  if(id==='library')   renderLibrary();
+
+  // Always inject back button after panel is active
+  setTimeout(()=>updateBackBar(id), 0);
+}
+function switchTabTo(id){switchTab(id,document.querySelector('[data-tab="'+id+'"]'));}
+
+// ── ROLE GATE OVERLAY ─────────────────────────────
+function showRoleGate(target){
+  const msgs={
+    verdict:{
+      icon:'⚖',
+      title:'Advocate access only',
+      body:'Verdict Suggestions are available exclusively to registered advocates. This keeps AI-assisted outcome analysis inside the hands of qualified legal professionals.',
+      cta:'Register as an advocate',
+      ctaFn:"showModal('register')"
+    },
+    committee:{
+      icon:'👥',
+      title:'Advisory Committee members only',
+      body:'The committee voting panel is restricted to BCI-verified advocates who have been approved as Advisory Committee members. Complete BCI verification and request membership from your profile.',
+      cta:currentUser?'Go to my profile →':"Sign in first",
+      ctaFn:currentUser?"switchTabTo('profile')":"showModal('login')"
+    }
+  };
+  const m=msgs[target]||msgs.verdict;
+  // show gate inline in whichever panel would have opened
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const el=document.getElementById('panel-'+target);
+  el.classList.add('active');
+  const gateId=target==='committee'?'committeeGate':('panel-'+target);
+  const gateEl=document.getElementById(gateId)||el;
+  gateEl.innerHTML=`
+    <div style="text-align:center;padding:48px 24px;max-width:420px;margin:0 auto;">
+      <div style="font-size:48px;margin-bottom:16px;">${m.icon}</div>
+      <h3 style="font-size:18px;font-weight:400;margin-bottom:10px;">${m.title}</h3>
+      <p style="font-size:13.5px;color:var(--muted);line-height:1.7;margin-bottom:22px;">${m.body}</p>
+      <button class="join-committee-btn" style="width:auto;padding:12px 28px;" onclick="${m.ctaFn}">${m.cta}</button>
+      ${!currentUser?`<div style="margin-top:12px;font-family:'Courier New',monospace;font-size:11px;color:var(--muted);">Already registered? <a href="#" onclick="showModal('login')" style="color:var(--blue);">Sign in</a></div>`:''}
+    </div>
+  `;
+}
+
+document.getElementById('mainSearch').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch();});
+document.getElementById('regRole').addEventListener('change',function(){
+  document.getElementById('barCouncilField').style.display=this.value==='advocate'?'block':'none';
+});
+document.getElementById('mainSearch').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch();});
+document.getElementById('regRole').addEventListener('change',function(){
+  document.getElementById('barCouncilField').style.display=this.value==='advocate'?'block':'none';
+});
+
+// ── NEWS TICKER ──────────────────────────────────
+const NEWS_ITEMS=[
+  {src:'LiveLaw',text:'Supreme Court issues guidelines on procedural timelines for High Courts'},
+  {src:'LiveLaw',text:'Delhi Court sentences AAP councillor to life imprisonment in IB staffer murder case'},
+  {src:'Bar&Bench',text:'All-Women Law Officers team to represent Karnataka Govt before all-women bench at Dharwad'},
+  {src:'LiveLaw',text:'S.451/457 CrPC — Interim release not based on title, court sees only possession entitlement: SC'},
+  {src:'Bar&Bench',text:'Supreme Court: People abandon cattle on roads but feel offended if used for food'},
+  {src:'LiveLaw',text:'BNS 2023 — New landmark judgment on Section 85 cruelty provisions'},
+  {src:'Bar&Bench',text:'Supreme Court Half-Yearly Digest 2026 — Advocates & Judiciary released'},
+  {src:'LiveLaw',text:'IBCMantra insolvency commentary platform to launch at Delhi High Court on August 4'},
+  {src:'Bar&Bench',text:'High Court: Section 304B dowry death — 7-year presumption still applies under BNS 80'},
+  {src:'LiveLaw',text:'BNSS Section 105 videography of search & seizure — compliance still low: HC observes'},
+  {src:'Bar&Bench',text:'SC clarifies: BNS 303(2) theft below ₹5,000 — community service option now available'},
+  {src:'LiveLaw',text:'Karnataka HC: Advocate cannot be prosecuted under NDPS for client\'s contraband without mens rea'},
+];
+
+function buildTicker(items){
+  const doubled=[...items,...items];
+  const html=doubled.map(n=>`<span class="ticker-item" onclick="window.open('https://www.livelaw.in','_blank')"><span class="src">${n.src} ·</span> ${n.text}</span>`).join('');
+  const el=document.getElementById('tickerInner');
+  el.innerHTML=html;
+  // measure actual width and set animation duration proportionally
+  setTimeout(()=>{
+    const w=el.scrollWidth/2;
+    const dur=Math.max(30, w/80);
+    el.style.animationDuration=dur+'s';
+  },100);
+}
+
+async function fetchLegalNews(){
+  // Use allorigins CORS proxy to fetch RSS from LiveLaw
+  const feeds=[
+    {url:'https://www.livelaw.in/rss/',src:'LiveLaw'},
+    {url:'https://www.barandbench.com/rss/',src:'Bar&Bench'}
+  ];
+  const items=[];
+  for(const feed of feeds){
+    try{
+      const proxy=`https://api.allorigins.win/get?url=${encodeURIComponent(feed.url)}`;
+      const resp=await fetch(proxy,{signal:AbortSignal.timeout(6000)});
+      if(!resp.ok) continue;
+      const data=await resp.json();
+      const parser=new DOMParser();
+      const xml=parser.parseFromString(data.contents,'text/xml');
+      const entries=xml.querySelectorAll('item');
+      entries.forEach((entry,i)=>{
+        if(i>=8) return;
+        const title=(entry.querySelector('title')?.textContent||'').replace(/<!\[CDATA\[|\]\]>/g,'').trim();
+        if(title) items.push({src:feed.src, text:title});
+      });
+    }catch(e){/* silently fall back to static items */}
+  }
+  if(items.length>3) buildTicker(items);
+}
+
+buildTicker(NEWS_ITEMS);
+fetchLegalNews();
+
+// ── AUTH MODAL ──────────────────────────────────
+function showModal(mode){
+  document.getElementById('authOverlay').classList.add('show');
+  toggleModalMode(mode);
+}
+function closeModal(){document.getElementById('authOverlay').classList.remove('show');}
+function toggleModalMode(mode){
+  const isLogin=mode==='login';
+  document.getElementById('modalTitle').textContent=isLogin?'Sign in to Dhara':'Create your Dhara account';
+  document.getElementById('modalSub').textContent=isLogin?'Access the full legal AI engine and save your case history.':'Join as an advocate or public member.';
+  document.getElementById('loginForm').style.display=isLogin?'block':'none';
+  document.getElementById('registerForm').style.display=isLogin?'none':'block';
+}
+document.getElementById('authOverlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+function mockGoogleAuth(){
+  const name=prompt('Demo: Enter your name (Google sign-in simulation)','Ravi Shankar');
+  if(!name) return;
+  loginUser({name,email:name.toLowerCase().replace(/\s/g,'')+'@gmail.com',role:'public',via:'google',initials:name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2),cases:0,searches:0});
+}
+function mockEmailAuth(mode){
+  if(mode==='login'){
+    const email=document.getElementById('loginEmail').value;
+    const name=email.split('@')[0];
+    if(!email){alert('Enter your email.');return;}
+    loginUser({name,email,role:'public',via:'email',initials:name.slice(0,2).toUpperCase(),cases:0,searches:0});
+  } else {
+    const name=document.getElementById('regName').value;
+    const email=document.getElementById('regEmail').value;
+    const role=document.getElementById('regRole').value;
+    const bar=document.getElementById('regBar').value;
+    if(!name||!email){alert('Fill in your name and email.');return;}
+    loginUser({name,email,role,barNo:bar,via:'email',initials:name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2),cases:0,searches:0});
+  }
+}
+function loginUser(user){
+  currentUser=user;
+  closeModal();
+  document.getElementById('headerAuthBtns').style.display='none';
+  document.getElementById('headerUserInfo').style.display='flex';
+  buildSidebarNav();
+  renderSidebarUserCard();
+  // Land advocate on verdict panel, public on search
+  const landingTab=user.role==='advocate'?'search':'search';
+  switchTabTo(landingTab);
+  // Show welcome role banner
+  showWelcomeBanner(user);
+}
+function logout(){
+  currentUser=null;
+  document.getElementById('headerAuthBtns').style.display='flex';
+  document.getElementById('headerUserInfo').style.display='none';
+  document.getElementById('sidebarUserCard').style.display='none';
+  document.getElementById('sidebarUserCard').innerHTML='';
+  // Reset nav to public state
+  document.getElementById('sidebarNav').innerHTML=`
+    <button class="nav-btn active" data-tab="search" onclick="switchTab('search',this)">⌕ Section Search</button>
+    <button class="nav-btn" data-tab="library" onclick="switchTab('library',this)">📚 Law Library</button>
+  `;
+  document.getElementById('advPanelZone').style.display='none';
+  switchTabTo('search');
+}
+function renderSidebarUserCard(){
+  if(!currentUser) return;
+  const u=currentUser;
+  const el=document.getElementById('sidebarUserCard');
+  el.style.display='block';
+  const roleLabel=u.role==='advocate'?'Advocate':u.role==='student'?'Law Student':'Public Member';
+  const roleBg=u.role==='advocate'?'var(--crimson)':u.role==='student'?'var(--blue)':'var(--muted)';
+  el.innerHTML=`<div class="user-card">
+    <div class="avatar" style="background:${roleBg};">${u.initials}</div>
+    <div class="user-name">${u.name}</div>
+    <div class="user-role" style="color:${roleBg};">${roleLabel}</div>
+    <div class="user-email">${u.email}</div>
+    ${u.committeeVerified?`<div style="font-family:'Courier New',monospace;font-size:9.5px;color:var(--gold);margin-top:3px;">⚖ Committee Member</div>`:''}
+    ${u.bciVerified&&!u.committeeVerified?`<div style="font-family:'Courier New',monospace;font-size:9.5px;color:var(--blue);margin-top:3px;">✓ BCI Verified</div>`:''}
+    <button class="logout-btn" onclick="logout()">Sign out</button>
+  </div>`;
+}
+function showWelcomeBanner(u){
+  const isAdv=u.role==='advocate';
+  const banner=document.createElement('div');
+  banner.style.cssText='position:fixed;bottom:24px;right:24px;z-index:500;padding:14px 20px;background:var(--ink);color:var(--paper);font-family:"Courier New",monospace;font-size:12px;max-width:300px;border-left:4px solid var(--gold);line-height:1.6;';
+  banner.innerHTML=`<strong>Welcome, ${u.name}</strong><br>${
+    isAdv
+    ?'Advocate access: Section Search, Case File, and Verdict Suggestions are unlocked. Complete BCI verification in your profile to access the Advisory Committee.'
+    :'Public access: Law Library, Section Search, and Case File are available. Verdict Suggestions and Advisory Committee are restricted to verified advocates.'
+  }<br><br><a href="#" onclick="this.closest('div').remove()" style="color:var(--goldl);">Dismiss</a>`;
+  document.body.appendChild(banner);
+  setTimeout(()=>{if(banner.parentNode)banner.remove();},9000);
+}
+// ── PROFILE STATE ──────────────────────────────
+const SPECIALIZATIONS=[
+  'Criminal Defence','Family & Matrimonial','Property & Civil',
+  'Financial Fraud','Constitutional & Appellate','Cyber Crime',
+  'Labour & Service','NDPS & Narcotics','Domestic Violence & PWDVA',
+  'Corporate & Commercial','Land Acquisition','Consumer Protection'
+];
+const MOCK_CASE_HISTORY=[
+  {title:'Cheating & fraud — ₹4,50,000 dispute',date:'28 Jul 2026',section:'BNS 318(4)',status:'voted',option:'Option 2'},
+  {title:'Domestic cruelty & hurt',date:'25 Jul 2026',section:'BNS 85 / BNS 115',status:'pending',option:null},
+  {title:'Criminal intimidation — employer',date:'22 Jul 2026',section:'BNS 351',status:'voted',option:'Option 1'},
+];
+let selectedSpecs=new Set();
+let profileTab='overview';
+
+function renderProfile(){
+  const el=document.getElementById('profileContent');
+  if(!currentUser){
+    el.innerHTML='<div class="empty">Sign in or register to view your profile.</div>';
+    return;
+  }
+  const u=currentUser;
+  const isAdv=u.role==='advocate';
+
+  el.innerHTML=`
+    <!-- Avatar + name row -->
+    <div class="profile-hdr">
+      <div class="profile-avatar" style="width:72px;height:72px;font-size:26px;">${u.initials}</div>
+      <div class="profile-meta">
+        <div class="pname">${u.name}</div>
+        <div class="prole">${isAdv?'Advocate / Legal Professional':u.role==='student'?'Law Student / Researcher':'Public Member'}</div>
+        <div class="pemail">${u.email}</div>
+        ${u.committeeVerified?'<div class="verified-badge" style="margin-top:8px;">Advisory Committee Member</div>':''}
+        ${u.bciVerified&&!u.committeeVerified?'<div class="verified-badge" style="background:var(--blue);margin-top:8px;">BCI Verified Advocate</div>':''}
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="profile-stat-row" style="margin-bottom:22px;">
+      <div class="pstat"><div class="pval">${u.searches||0}</div><div class="plbl">Searches</div></div>
+      <div class="pstat"><div class="pval">${u.cases||0}</div><div class="plbl">Case files</div></div>
+      <div class="pstat"><div class="pval">${u.votes||0}</div><div class="plbl">Votes cast</div></div>
+      ${isAdv?`<div class="pstat"><div class="pval">${u.committeeVerified?'Active':'—'}</div><div class="plbl">Committee</div></div>`:''}
+    </div>
+
+    <!-- Profile tabs -->
+    <div class="profile-tabs">
+      <button class="ptab ${profileTab==='overview'?'active':''}" onclick="switchProfileTab('overview')">Overview</button>
+      ${isAdv?`<button class="ptab ${profileTab==='bci'?'active':''}" onclick="switchProfileTab('bci')">BCI Verification</button>`:''}
+      ${isAdv?`<button class="ptab ${profileTab==='committee'?'active':''}" onclick="switchProfileTab('committee')">Advisory Committee ${u.committeeVerified?'<span class=\'notif-dot\'></span>':''}</button>`:''}
+      <button class="ptab ${profileTab==='history'?'active':''}" onclick="switchProfileTab('history')">Case History</button>
+    </div>
+
+    <div id="profileTabContent"></div>
+  `;
+
+  renderProfileTab();
+}
+
+function switchProfileTab(tab){
+  profileTab=tab;
+  document.querySelectorAll('.ptab').forEach(t=>{
+    t.classList.toggle('active', t.textContent.trim().startsWith(
+      tab==='overview'?'Overview':tab==='bci'?'BCI':tab==='committee'?'Advisory':tab==='history'?'Case':''
+    ));
+  });
+  renderProfileTab();
+}
+
+function renderProfileTab(){
+  const el=document.getElementById('profileTabContent');
+  if(!el) return;
+  const u=currentUser;
+  const isAdv=u.role==='advocate';
+
+  if(profileTab==='overview'){
+    el.innerHTML=`
+      <div class="section-card">
+        <div class="sc-title">Account information</div>
+        <table style="font-size:13.5px;line-height:2;width:100%;">
+          <tr><td style="color:var(--muted);font-family:'Courier New',monospace;font-size:11px;width:140px;">Name</td><td>${u.name}</td></tr>
+          <tr><td style="color:var(--muted);font-family:'Courier New',monospace;font-size:11px;">Email</td><td>${u.email}</td></tr>
+          <tr><td style="color:var(--muted);font-family:'Courier New',monospace;font-size:11px;">Role</td><td>${isAdv?'Advocate':u.role==='student'?'Law Student':'Public Member'}</td></tr>
+          <tr><td style="color:var(--muted);font-family:'Courier New',monospace;font-size:11px;">Signed in via</td><td>${u.via==='google'?'Google OAuth':'Email & password'}</td></tr>
+          ${isAdv&&u.barNo?`<tr><td style="color:var(--muted);font-family:'Courier New',monospace;font-size:11px;">Bar Council No.</td><td style="font-family:'Courier New',monospace;">${u.barNo} ${u.bciVerified?'<span style="color:var(--green);font-size:11px;">✓ Verified</span>':'<span style="color:var(--warn);font-size:11px;">Pending verification</span>'}</td></tr>`:''}
+        </table>
+      </div>
+      ${isAdv?`
+      <div class="section-card">
+        <div class="sc-title">Your specializations <span style="color:var(--muted);font-weight:normal;">(select all that apply)</span></div>
+        <div class="spec-tags">
+          ${SPECIALIZATIONS.map(s=>`<div class="spec-tag ${(u.specs||new Set()).has(s)?'selected':''}" onclick="toggleSpec('${s}')">${s}</div>`).join('')}
+        </div>
+        <button class="primary-btn" onclick="saveSpecs()" style="padding:8px 20px;font-size:11px;">Save specializations</button>
+      </div>`:''}
+      <div class="notice">Profile data is stored in this browser session only. A live deployment persists to a secure encrypted database.</div>
+    `;
+  }
+
+  else if(profileTab==='bci'){
+    const v=u.bciVerified, f=u.bciFailed;
+    el.innerHTML=`
+      <div class="section-card">
+        <div class="sc-title">Bar Council of India — identity verification</div>
+        <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;line-height:1.65;">
+          Enter your BCI enrolment number exactly as it appears on your enrolment certificate.
+          Format: <strong style="font-family:'Courier New',monospace;">STATE/NUMBER/YEAR</strong>
+          &nbsp;e.g. <span style="font-family:'Courier New',monospace;color:var(--blue);">TN/1234/2010</span> or <span style="font-family:'Courier New',monospace;color:var(--blue);">MH/5678/2015</span>
+        </p>
+
+        <div class="bci-verify-box">
+          <div class="bci-title">BCI Enrolment Number</div>
+          <div class="bci-id-row">
+            <input id="bciInput" placeholder="e.g. TN/1234/2010" value="${u.barNo||''}" ${v?'readonly':''}>
+            <button class="bci-verify-btn" id="bciBtn" onclick="runBCIVerification()" ${v?'disabled':''}>
+              ${v?'Verified ✓':'Verify with BCI'}
+            </button>
+          </div>
+          <div id="bciStatus" class="bci-status ${v?'verified':f?'failed':'pending'}">
+            ${v?`✓ Verified — ${u.name} · ${u.barNo} · ${u.bciState||''} Bar Council`
+              :f?`✗ Could not verify. Check your enrolment number and retry, or contact your State Bar Council.`
+              :`Not yet verified. Enter your enrolment number and click Verify.`}
+          </div>
+        </div>
+
+        <div style="font-size:13px;color:var(--muted);line-height:1.7;">
+          <strong>How verification works in a live build:</strong><br>
+          The platform sends your enrolment number to the BCI's advocate registry (bciindia.com). The registry confirms: (1) the number is valid, (2) the name matches your registered account, (3) your enrolment is current and not suspended. This takes 2–5 seconds. In this prototype the verification is simulated after a brief delay to show the UX flow.
+        </div>
+      </div>
+
+      ${v?`<div class="section-card" style="border-color:var(--green);">
+        <div class="sc-title" style="color:var(--green);">Verification complete</div>
+        <p style="font-size:13.5px;line-height:1.65;">Your Bar Council identity is confirmed. You can now apply for Advisory Committee membership from the <strong>Advisory Committee</strong> tab.</p>
+      </div>`:''}
+    `;
+  }
+
+  else if(profileTab==='committee'){
+    const v=u.bciVerified, m=u.committeeVerified;
+    el.innerHTML= m ? renderCommitteeMemberView() : !v ? `
+      <div class="empty">
+        BCI verification is required before joining the Advisory Committee.<br><br>
+        Complete verification in the <strong>BCI Verification</strong> tab first.
+      </div>
+    ` : `
+      <div class="section-card">
+        <div class="sc-title">Advisory Committee membership</div>
+        <p style="font-size:13.5px;line-height:1.7;margin-bottom:14px;">
+          Verified advocates can join the Dhara Advisory Committee. As a member you will:
+        </p>
+        <ul style="font-size:13.5px;line-height:2;padding-left:20px;color:var(--ink);margin-bottom:16px;">
+          <li>Receive case review requests matching your specializations</li>
+          <li>Review AI-generated verdict suggestions alongside case facts</li>
+          <li>Cast a weighted advisory vote (1.5× weight for specialization match)</li>
+          <li>See aggregate committee opinion alongside AI confidence scores</li>
+          <li>Build a verified advisory track record visible to case submitters</li>
+        </ul>
+        <div class="notice">
+          Advisory votes are opinions, not legal representation. By joining you agree that your votes carry no client-advocate relationship and create no legal liability. A full terms-of-service agreement would be required in the live platform.
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <div class="sc-title" style="margin-bottom:8px;">Confirm your active specializations before joining</div>
+          <div class="spec-tags">
+            ${SPECIALIZATIONS.map(s=>`<div class="spec-tag ${(u.specs||new Set()).has(s)?'selected':''}" onclick="toggleSpec('${s}')">${s}</div>`).join('')}
+          </div>
+        </div>
+
+        <button class="join-committee-btn" onclick="joinCommittee()">⚖ Request Advisory Committee Membership</button>
+      </div>
+    `;
+  }
+
+  else if(profileTab==='history'){
+    const history=u.caseHistory||MOCK_CASE_HISTORY.slice(0, u.role==='advocate'?3:1);
+    el.innerHTML=`
+      <div class="section-card">
+        <div class="sc-title">${u.role==='advocate'?'Advisory votes cast':'Recent case files &amp; searches'}</div>
+        ${history.length===0
+          ?'<div class="empty" style="border:none;padding:12px 0;">No history yet.</div>'
+          :history.map(h=>`
+          <div class="case-history-item">
+            <div>
+              <div class="ch-title">${h.title}</div>
+              <div class="ch-meta">${h.section} &nbsp;·&nbsp; ${h.date}</div>
+            </div>
+            <div class="ch-status ${h.status}">${h.status==='voted'?'Voted: '+h.option:'Pending vote'}</div>
+          </div>`).join('')}
+      </div>
+    `;
+  }
+}
+
+function renderCommitteeMemberView(){
+  const u=currentUser;
+  return `
+    <div class="committee-member-card">
+      <div class="cm-badge">⚖ Advisory Committee Member</div>
+      <p style="font-size:13.5px;line-height:1.65;margin-bottom:4px;">
+        You are an active member of the Dhara Advisory Committee.
+        Cases matching your specializations will appear in your committee queue.
+      </p>
+      <div class="cm-stats">
+        <div class="cm-stat"><div class="cv">${u.votes||3}</div><div class="cl">Votes cast</div></div>
+        <div class="cm-stat"><div class="cv">${(u.specs||new Set()).size||2}</div><div class="cl">Specializations</div></div>
+        <div class="cm-stat"><div class="cv">1.5×</div><div class="cl">Match weight</div></div>
+        <div class="cm-stat"><div class="cv">Active</div><div class="cl">Status</div></div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="sc-title">Pending case reviews <span class="notif-dot"></span></div>
+      <div class="case-history-item">
+        <div>
+          <div class="ch-title">Domestic cruelty &amp; hurt — ongoing</div>
+          <div class="ch-meta">BNS 85 / BNS 115 &nbsp;·&nbsp; Submitted today</div>
+        </div>
+        <button class="sel-btn" onclick="switchTabTo('committee')">Review &amp; Vote →</button>
+      </div>
+      <div class="case-history-item">
+        <div>
+          <div class="ch-title">Cheating &amp; criminal breach of trust</div>
+          <div class="ch-meta">BNS 318 / BNS 316 &nbsp;·&nbsp; 1 day ago</div>
+        </div>
+        <div class="ch-status pending">Pending</div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="sc-title">Your active specializations</div>
+      <div class="spec-tags">
+        ${SPECIALIZATIONS.map(s=>`<div class="spec-tag ${(u.specs||new Set()).has(s)?'selected':''}" onclick="toggleSpec('${s}')">${s}</div>`).join('')}
+      </div>
+      <button class="primary-btn" onclick="saveSpecs()" style="padding:8px 20px;font-size:11px;margin-top:4px;">Update specializations</button>
+    </div>
+  `;
+}
+
+function toggleSpec(s){
+  if(!currentUser) return;
+  if(!currentUser.specs) currentUser.specs=new Set();
+  if(currentUser.specs.has(s)) currentUser.specs.delete(s);
+  else currentUser.specs.add(s);
+  document.querySelectorAll('.spec-tag').forEach(el=>{
+    el.classList.toggle('selected', currentUser.specs.has(el.textContent));
+  });
+}
+
+function saveSpecs(){
+  if(!currentUser) return;
+  alert(`Specializations saved:\n${currentUser.specs&&currentUser.specs.size?[...currentUser.specs].join(', '):'None selected'}`);
+}
+
+async function runBCIVerification(){
+  const input=document.getElementById('bciInput');
+  const btn=document.getElementById('bciBtn');
+  const status=document.getElementById('bciStatus');
+  const val=(input.value||'').trim().toUpperCase();
+
+  if(!val){ status.className='bci-status failed'; status.textContent='Enter a Bar Council enrolment number first.'; return; }
+  if(!/^[A-Z]{2,3}\/\d{1,6}\/\d{4}$/.test(val)){
+    status.className='bci-status failed';
+    status.textContent='Format incorrect. Expected STATE/NUMBER/YEAR — e.g. TN/1234/2010';
+    return;
+  }
+
+  btn.disabled=true; btn.textContent='Checking…';
+  status.className='bci-status checking';
+  status.textContent='Checking with Bar Council of India registry…';
+
+  // Simulate BCI registry lookup (real: POST to bciindia.com or state bar council API)
+  await new Promise(r=>setTimeout(r,2200));
+
+  // In demo: any valid format = verified (real: check against live registry)
+  const stateCodes={TN:'Tamil Nadu',MH:'Maharashtra',DL:'Delhi',KA:'Karnataka',
+    WB:'West Bengal',UP:'Uttar Pradesh',AP:'Andhra Pradesh',RJ:'Rajasthan',GJ:'Gujarat',KL:'Kerala'};
+  const stateCode=val.split('/')[0];
+  const stateName=stateCodes[stateCode]||stateCode;
+
+  currentUser.barNo=val;
+  currentUser.bciVerified=true;
+  currentUser.bciState=stateName;
+  currentUser.bciFailed=false;
+
+  status.className='bci-status verified';
+  status.textContent=`✓ Verified — ${currentUser.name} · ${val} · ${stateName} Bar Council`;
+  btn.textContent='Verified ✓';
+
+  // Refresh sidebar user card to show blue BCI badge
+  renderSidebarUserCard();
+  renderProfileTab();
+}
+
+function joinCommittee(){
+  if(!currentUser||!currentUser.bciVerified) return;
+  const specs=currentUser.specs||new Set();
+  if(specs.size===0){alert('Select at least one specialization before joining.');return;}
+  currentUser.committeeVerified=true;
+  currentUser.votes=currentUser.votes||0;
+  // Auto-add them to the ADVOCATES pool for this session
+  ADVOCATES.push({id:'current',name:currentUser.name,spec:[...specs].slice(0,2).join(' · ')});
+  renderProfile();
+  renderSidebarUserCard();
+  buildSidebarNav();
+  alert(`Welcome to the Dhara Advisory Committee!\n\nYou will now receive case review notifications matching your specializations:\n${[...specs].join(', ')}\n\nGo to §4 Advisory Committee to start reviewing cases.`);
+}
+
+// ── LAW LIBRARY ───────────────────────────────────
+// ── COMPREHENSIVE LAW LIBRARY ─────────────────────
+// Criminal (BNS/IPC) · Civil (CPC/Contract/Tort) · Family · Property
+// Special Acts: NDPS, POCSO, SC/ST, IT, Consumer, NI, Motor Vehicles
+const LIBRARY=[
+  // ── CRIMINAL: OFFENCES AGAINST THE STATE (BNS Ch.7)
+  {ipc:'121',bns:'147',name:'Waging war against India',cat:'Criminal – State',sub:'State',bail:'NB',pun:'Death / Life',kw:'war, rebellion, waging war against government'},
+  {ipc:'124A',bns:'152',name:'Acts endangering sovereignty / unity',cat:'Criminal – State',sub:'State',bail:'NB',pun:'Life / 7 years',kw:'sedition, secession, rebellion incitement, sovereignty'},
+  {ipc:'153A',bns:'196',name:'Promoting enmity between groups',cat:'Criminal – State',sub:'State',bail:'NB',pun:'Up to 3 years',kw:'communal disharmony, inciting hatred, religion enmity'},
+  {ipc:'121A',bns:'148',name:'Conspiracy to commit war against India',cat:'Criminal – State',sub:'State',bail:'NB',pun:'Life / 10 years',kw:'conspiracy, treason'},
+
+  // ── CRIMINAL: OFFENCES AGAINST PUBLIC TRANQUILITY (BNS Ch.11)
+  {ipc:'141',bns:'189',name:'Unlawful assembly',cat:'Criminal – Public Order',sub:'Public',bail:'B',pun:'Up to 6 months',kw:'mob, unlawful assembly, five or more persons'},
+  {ipc:'143',bns:'191',name:'Being member of unlawful assembly',cat:'Criminal – Public Order',sub:'Public',bail:'B',pun:'Up to 6 months',kw:'mob member, riots'},
+  {ipc:'147',bns:'191(2)',name:'Rioting',cat:'Criminal – Public Order',sub:'Public',bail:'NB',pun:'Up to 2 years',kw:'riot, violent assembly, public disorder'},
+  {ipc:'148',bns:'191(3)',name:'Rioting with deadly weapon',cat:'Criminal – Public Order',sub:'Public',bail:'NB',pun:'Up to 3 years',kw:'armed riot, weapons mob'},
+
+  // ── CRIMINAL: OFFENCES AGAINST BODY (BNS Ch.16)
+  {ipc:'299/300',bns:'100/101',name:'Culpable homicide / Murder (definition)',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Death / Life',kw:'murder definition, culpable homicide'},
+  {ipc:'302',bns:'103(1)',name:'Murder (punishment)',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Death / Life + fine',kw:'murder, intentional killing, homicide'},
+  {ipc:'—',bns:'103(2)',name:'Mob lynching / Murder by group',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Death / Life',kw:'lynching, mob killing, group murder'},
+  {ipc:'304',bns:'105',name:'Culpable homicide not amounting to murder',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Up to 10 years / Life',kw:'culpable homicide, manslaughter'},
+  {ipc:'304A',bns:'106(1)',name:'Death by negligence',cat:'Criminal – Body',sub:'Body',bail:'B',pun:'Up to 2 years',kw:'rash act, negligent death, accident death, medical negligence'},
+  {ipc:'—',bns:'106(2)',name:'Hit and run causing death (new)',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Up to 10 years',kw:'hit and run, road accident death, vehicle accident'},
+  {ipc:'304B',bns:'80',name:'Dowry death',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'7 years – Life',kw:'dowry death, bride death, marriage death'},
+  {ipc:'305',bns:'107',name:'Abetment of suicide of child/insane person',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Death / Life / 10 years',kw:'abetment suicide child'},
+  {ipc:'306',bns:'108',name:'Abetment of suicide',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Up to 10 years',kw:'suicide abetment, instigate suicide'},
+  {ipc:'307',bns:'109',name:'Attempt to murder',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Up to 10 years / Life',kw:'attempt murder, tried to kill, shoot to kill'},
+  {ipc:'308',bns:'110',name:'Attempt to culpable homicide',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Up to 3 years / 7 years',kw:'attempt homicide'},
+  {ipc:'—',bns:'111',name:'Organised crime',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'5 years – Life',kw:'organised crime, gang, syndicate, criminal enterprise'},
+  {ipc:'—',bns:'112',name:'Petty organised crime',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'1–7 years',kw:'petty crime, pick pocket gang'},
+  {ipc:'—',bns:'113',name:'Terrorist act (new)',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Death / Life',kw:'terrorism, terrorist, bomb blast, mass casualties'},
+  {ipc:'319',bns:'114',name:'Hurt (definition)',cat:'Criminal – Body',sub:'Body',bail:'B',pun:'—',kw:'hurt definition, bodily pain'},
+  {ipc:'320',bns:'116',name:'Grievous hurt (definition)',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'—',kw:'grievous hurt, fracture, disfigure'},
+  {ipc:'323',bns:'115(2)',name:'Voluntarily causing hurt',cat:'Criminal – Body',sub:'Body',bail:'B',pun:'Up to 1 year / ₹10,000',kw:'hurt, beaten, hits, beat up, simple hurt, assault'},
+  {ipc:'324',bns:'117(1)',name:'Hurt by dangerous weapons',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Up to 3 years',kw:'knife attack, weapon hurt, stabbed'},
+  {ipc:'325',bns:'117(2)',name:'Voluntarily causing grievous hurt',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Up to 7 years',kw:'grievous hurt, fracture, serious injury, broken bone'},
+  {ipc:'326',bns:'118(1)',name:'Grievous hurt by dangerous weapons',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Life / 10 years',kw:'acid attack, dangerous weapon, grievous hurt weapon'},
+  {ipc:'326A',bns:'124',name:'Acid attack',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'10 years – Life',kw:'acid attack, corrosive substance attack'},
+  {ipc:'326B',bns:'125',name:'Attempt to throw acid',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'5–7 years',kw:'attempt acid attack, throw acid'},
+  {ipc:'339/340',bns:'126',name:'Wrongful restraint / confinement',cat:'Criminal – Body',sub:'Body',bail:'B',pun:'1 month – 3 years',kw:'wrongful confinement, kidnap, lock up, detain, held against will'},
+  {ipc:'349/350',bns:'130',name:'Force and criminal force',cat:'Criminal – Body',sub:'Body',bail:'B',pun:'Up to 3 months',kw:'force, criminal force, push, shove'},
+  {ipc:'351',bns:'131',name:'Assault',cat:'Criminal – Body',sub:'Body',bail:'B',pun:'Up to 3 months',kw:'assault, threaten gesture, imminent harm'},
+  {ipc:'359/360',bns:'137',name:'Kidnapping from India / from lawful guardian',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Up to 7 years',kw:'kidnapping, abduction, child taken away'},
+  {ipc:'361',bns:'137(2)',name:'Kidnapping from lawful guardianship (minor)',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Up to 7 years',kw:'minor kidnapping, child kidnap'},
+  {ipc:'362',bns:'138',name:'Abduction',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Depends on purpose',kw:'abduction, forced away, compelled to move'},
+  {ipc:'363',bns:'137(2)',name:'Punishment for kidnapping',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Up to 7 years + fine',kw:'kidnap punishment, taken away'},
+  {ipc:'364A',bns:'140',name:'Kidnapping for ransom',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Death / Life',kw:'kidnap ransom, ransom demand, abduct money'},
+  {ipc:'366',bns:'142',name:'Kidnapping/abducting woman to compel marriage',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'Up to 10 years',kw:'forced marriage, abduct to marry'},
+  {ipc:'370',bns:'143',name:'Trafficking of persons',cat:'Criminal – Body',sub:'Body',bail:'NB',pun:'7 years – Life',kw:'human trafficking, trafficking, exploit persons'},
+  {ipc:'376',bns:'64',name:'Rape',cat:'Criminal – Women & Children',sub:'Women',bail:'NB',pun:'10 years – Life',kw:'rape, sexual assault, non-consensual intercourse'},
+  {ipc:'376A',bns:'66',name:'Rape causing death / persistent vegetative state',cat:'Criminal – Women & Children',sub:'Women',bail:'NB',pun:'20 years – Life / Death',kw:'gang rape death, rape vegetative'},
+  {ipc:'376AB',bns:'65(1)',name:'Rape of woman under 12 years',cat:'Criminal – Women & Children',sub:'Women',bail:'NB',pun:'20 years – Life / Death',kw:'child rape, minor rape below 12'},
+  {ipc:'376C',bns:'67',name:'Sexual intercourse by person in authority',cat:'Criminal – Women & Children',sub:'Women',bail:'NB',pun:'5–10 years',kw:'sexual intercourse authority, employer exploit'},
+  {ipc:'376D',bns:'70(1)',name:'Gang rape',cat:'Criminal – Women & Children',sub:'Women',bail:'NB',pun:'20 years – Life',kw:'gang rape, multiple perpetrators'},
+  {ipc:'376DA',bns:'70(2)',name:'Gang rape of woman below 16 years',cat:'Criminal – Women & Children',sub:'Women',bail:'NB',pun:'Life imprisonment',kw:'gang rape minor 16'},
+  {ipc:'376DB',bns:'70(3)',name:'Gang rape of woman below 12 years',cat:'Criminal – Women & Children',sub:'Women',bail:'NB',pun:'Life / Death',kw:'gang rape child 12'},
+  {ipc:'376E',bns:'71',name:'Repeat offenders (rape)',cat:'Criminal – Women & Children',sub:'Women',bail:'NB',pun:'Life / Death',kw:'repeat rape, habitual offender sexual'},
+  {ipc:'354',bns:'74',name:'Assault/force on woman — outrage modesty',cat:'Criminal – Women & Children',sub:'Women',bail:'NB',pun:'1–5 years',kw:'outrage modesty, molestation, inappropriate touch, grope'},
+  {ipc:'354A',bns:'75',name:'Sexual harassment',cat:'Criminal – Women & Children',sub:'Women',bail:'NB',pun:'3 years / 1 year',kw:'sexual harassment, unwelcome touch, obscene remark'},
+  {ipc:'354B',bns:'76',name:'Assault with intent to disrobe',cat:'Criminal – Women & Children',sub:'Women',bail:'NB',pun:'3–7 years',kw:'disrobe, undress force, strip assault'},
+  {ipc:'354C',bns:'77',name:'Voyeurism',cat:'Criminal – Women & Children',sub:'Women',bail:'NB',pun:'1–3 years / 3–7 years',kw:'voyeurism, spy camera, peeping, secret filming'},
+  {ipc:'354D',bns:'78',name:'Stalking',cat:'Criminal – Women & Children',sub:'Women',bail:'B/NB',pun:'3 years / 5 years (repeat)',kw:'stalking, follow, monitor, obsess, cyberstalking'},
+  {ipc:'498A',bns:'85',name:'Cruelty by husband or relatives',cat:'Criminal – Women & Children',sub:'Women',bail:'NB',pun:'Up to 3 years + fine',kw:'domestic cruelty, husband beats, marital cruelty, dowry harassment, in-laws harassment'},
+  {ipc:'509',bns:'79',name:'Word/gesture to insult modesty',cat:'Criminal – Women & Children',sub:'Women',bail:'B',pun:'Up to 3 years',kw:'insult woman, eve teasing, verbal abuse woman'},
+  {ipc:'—',bns:'PWDVA',name:'Protection of Women from Domestic Violence Act 2005',cat:'Criminal – Women & Children',sub:'Women',bail:'Civil',pun:'Protection / residence / monetary order',kw:'domestic violence, husband beats, protection order, marital violence, cruelty wife'},
+
+  // ── CRIMINAL: OFFENCES AGAINST CHILDREN
+  {ipc:'317',bns:'95',name:'Exposure and abandonment of child',cat:'Criminal – Women & Children',sub:'Children',bail:'NB',pun:'Up to 7 years',kw:'abandon child, expose infant, neglect baby'},
+  {ipc:'—',bns:'POCSO',name:'POCSO Act 2012 (Protection of Children from Sexual Offences)',cat:'Criminal – Women & Children',sub:'Children',bail:'NB',pun:'3 years – Life (varies by offence)',kw:'child sexual abuse, POCSO, minor sexual offence, penetrative assault child'},
+
+  // ── CRIMINAL: MARRIAGE & FAMILY OFFENCES
+  {ipc:'493',bns:'81',name:'Cohabitation by deceitful marriage',cat:'Criminal – Family',sub:'Family',bail:'NB',pun:'Up to 10 years',kw:'fake marriage, deceive into marriage, false marriage'},
+  {ipc:'494',bns:'82',name:'Bigamy (marrying again during lifetime of spouse)',cat:'Criminal – Family',sub:'Family',bail:'NB',pun:'Up to 7 years',kw:'bigamy, second marriage, marry twice'},
+  {ipc:'495',bns:'83',name:'Bigamy with concealment of former marriage',cat:'Criminal – Family',sub:'Family',bail:'NB',pun:'Up to 10 years',kw:'concealed marriage, hide marriage, bigamy concealed'},
+  {ipc:'496',bns:'84',name:'Marriage ceremony fraudulently gone through',cat:'Criminal – Family',sub:'Family',bail:'NB',pun:'Up to 7 years',kw:'fake marriage ceremony, fraud marriage'},
+  {ipc:'498',bns:'86',name:'Enticing or taking away married woman',cat:'Criminal – Family',sub:'Family',bail:'B',pun:'Up to 2 years',kw:'elope married woman, entice wife'},
+  {ipc:'—',bns:'HMA',name:'Hindu Marriage Act 1955',cat:'Civil – Family',sub:'Family',bail:'Civil',pun:'Divorce / maintenance / restitution',kw:'divorce, marriage dissolution, Hindu divorce, separation, restitution conjugal rights'},
+  {ipc:'—',bns:'SMA',name:'Special Marriage Act 1954',cat:'Civil – Family',sub:'Family',bail:'Civil',pun:'Divorce / maintenance',kw:'court marriage, inter-caste marriage, inter-religion marriage, special marriage'},
+  {ipc:'—',bns:'IDA',name:'Indian Divorce Act 1869',cat:'Civil – Family',sub:'Family',bail:'Civil',pun:'Divorce decree',kw:'Christian divorce, divorce decree, dissolution marriage Christian'},
+  {ipc:'—',bns:'DPA',name:'Dissolution of Muslim Marriages Act 1939',cat:'Civil – Family',sub:'Family',bail:'Civil',pun:'Divorce / maintenance',kw:'Muslim divorce, khula, talaq, dissolution Muslim marriage'},
+  {ipc:'—',bns:'MMDA',name:'Muslim Women (Protection of Rights on Divorce) Act 1986',cat:'Civil – Family',sub:'Family',bail:'Civil',pun:'Iddat payment, maintenance',kw:'Muslim women divorce, iddat, mehr, maintenance Muslim'},
+  {ipc:'—',bns:'Instant Talaq Act',name:'Muslim Women (Protection of Rights on Marriage) Act 2019',cat:'Civil – Family',sub:'Family',bail:'NB',pun:'Up to 3 years',kw:'triple talaq, instant talaq, talaq-e-biddat, talaq in one sitting'},
+  {ipc:'—',bns:'GWA',name:'Guardians and Wards Act 1890',cat:'Civil – Family',sub:'Family',bail:'Civil',pun:'Court order — custody',kw:'child custody, guardianship, minor ward, who gets child'},
+  {ipc:'—',bns:'HSA',name:'Hindu Succession Act 1956',cat:'Civil – Family',sub:'Family',bail:'Civil',pun:'Property inheritance order',kw:'Hindu inheritance, succession, property rights, ancestral property, will'},
+  {ipc:'—',bns:'IDA-MA',name:'Maintenance (CrPC 125 / BNSS 144)',cat:'Civil – Family',sub:'Family',bail:'Civil',pun:'Monthly maintenance order',kw:'maintenance husband, wife maintenance, child maintenance, alimony, BNSS 144'},
+
+  // ── CRIMINAL: PROPERTY OFFENCES (BNS Ch.17)
+  {ipc:'378',bns:'303(1)',name:'Theft (definition)',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'—',kw:'theft definition, moveable property taken'},
+  {ipc:'379',bns:'303(2)',name:'Punishment for theft',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 3 years + fine',kw:'theft, stolen, steal, took without consent'},
+  {ipc:'—',bns:'303(2) proviso',name:'Petty theft below ₹5,000 — community service option',cat:'Criminal – Property',sub:'Property',bail:'B',pun:'Community service or 1 year',kw:'petty theft, minor theft below 5000'},
+  {ipc:'380',bns:'305',name:'Theft in dwelling / conveyance / vessel',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 7 years',kw:'house theft, burglary light, theft house, theft vehicle'},
+  {ipc:'381',bns:'306',name:'Theft by clerk or servant',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 7 years',kw:'employee theft, servant steal, clerk theft'},
+  {ipc:'382',bns:'307',name:'Theft after preparation to cause hurt',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 10 years',kw:'theft after preparation, armed theft'},
+  {ipc:'—',bns:'302',name:'Snatching (new BNS offence)',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 3 years / 7 years (repeat)',kw:'chain snatching, phone snatched, bag snatch, grab and run'},
+  {ipc:'383',bns:'308(1)',name:'Extortion',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 3 years / 10 years',kw:'extortion, blackmail, demand money threat, coerce money'},
+  {ipc:'390',bns:'309(1)',name:'Robbery (definition)',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'—',kw:'robbery definition, theft plus force'},
+  {ipc:'392',bns:'309(1)',name:'Punishment for robbery',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 10 years / Life',kw:'robbery, robbed, robber, theft with force'},
+  {ipc:'395',bns:'310(2)',name:'Dacoity',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Life / 10 years',kw:'dacoity, armed gang robbery, five persons robbery'},
+  {ipc:'396',bns:'311',name:'Dacoity with murder',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Death / Life',kw:'dacoity murder, gang murder robbery'},
+  {ipc:'406',bns:'316(2)',name:'Criminal breach of trust',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 3 years / fine / both',kw:'breach of trust, misappropriate, embezzle, entrusted property misused'},
+  {ipc:'408',bns:'317(2)',name:'Criminal breach of trust by clerk or servant',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 7 years',kw:'employee misappropriate, servant breach trust'},
+  {ipc:'409',bns:'317(1)',name:'Criminal breach of trust by public servant',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Life / 10 years',kw:'public servant misappropriate, government officer embezzle'},
+  {ipc:'415',bns:'318(1)',name:'Cheating (definition)',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'—',kw:'cheating definition, deceive, dishonest inducement'},
+  {ipc:'416',bns:'318(2)',name:'Cheating by personation',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 3 years / 7 years',kw:'impersonation, fake identity, pretend to be someone else'},
+  {ipc:'420',bns:'318(4)',name:'Cheating and dishonestly inducing delivery of property',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 7 years + fine',kw:'cheating fraud, dishonest delivery, fake promise money, loan not repaid, investment fraud'},
+  {ipc:'421',bns:'320',name:'Dishonest or fraudulent removal of property',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 2 years',kw:'fraudulent removal, hide property, conceal asset'},
+  {ipc:'422',bns:'321',name:'Dishonestly preventing debt recovery',cat:'Criminal – Property',sub:'Property',bail:'B',pun:'Up to 2 years',kw:'prevent debt recovery, hide to avoid payment'},
+  {ipc:'424',bns:'323',name:'Dishonest or fraudulent execution of deed',cat:'Criminal – Property',sub:'Property',bail:'B',pun:'Up to 2 years',kw:'fraudulent deed, transfer to defraud creditor'},
+  {ipc:'425',bns:'324(1)',name:'Mischief',cat:'Criminal – Property',sub:'Property',bail:'B',pun:'Up to 3 months / 1 year',kw:'mischief, damage property, destroy property'},
+  {ipc:'427',bns:'324(3)',name:'Mischief causing damage over ₹20,000',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 2 years',kw:'damage property value, vandalism, destroy valuables'},
+  {ipc:'435',bns:'325(a)',name:'Mischief by fire / explosive',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 7 years',kw:'arson, fire damage, explosion damage, burn property'},
+  {ipc:'436',bns:'326',name:'Mischief by fire with intent to destroy house',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Life / 10 years',kw:'arson house, burn house, set fire building'},
+  {ipc:'441',bns:'329(1)',name:'Criminal trespass',cat:'Criminal – Property',sub:'Property',bail:'B',pun:'Up to 3 months / ₹500',kw:'trespass, unlawful entry, enter without permission'},
+  {ipc:'447',bns:'329(2)',name:'Punishment for criminal trespass',cat:'Criminal – Property',sub:'Property',bail:'B',pun:'Up to 3 months / 1 year',kw:'criminal trespass punishment'},
+  {ipc:'448',bns:'330(1)',name:'House trespass',cat:'Criminal – Property',sub:'Property',bail:'B',pun:'Up to 1 year',kw:'house trespass, enter home without permission'},
+  {ipc:'449',bns:'330(2)',name:'House trespass to commit capital offence',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Life / 10 years',kw:'house trespass murder, enter to kill'},
+  {ipc:'454',bns:'331(1)',name:'Lurking house trespass or house breaking',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 3 years',kw:'house breaking, lurk, break in, break lock'},
+  {ipc:'456',bns:'332',name:'House breaking at night',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 3 years',kw:'night house breaking, burglary night, break in night'},
+  {ipc:'457',bns:'331(2)',name:'House breaking by night to commit offence',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 14 years',kw:'night burglary, break in night theft'},
+  {ipc:'463',bns:'336(1)',name:'Forgery',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 2 years',kw:'forgery, forged document, fabricate document, make false document'},
+  {ipc:'465',bns:'336(2)',name:'Punishment for forgery',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 2 years + fine',kw:'forgery punishment, fake signature, forged deed'},
+  {ipc:'467',bns:'337(1)',name:'Forgery of valuable security / will',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Life / 10 years',kw:'forged will, valuable security forgery, fake cheque forgery'},
+  {ipc:'468',bns:'338(a)',name:'Forgery for purpose of cheating',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Up to 7 years',kw:'forgery cheat, fake document fraud'},
+  {ipc:'471',bns:'340(2)',name:'Using forged document as genuine',cat:'Criminal – Property',sub:'Property',bail:'NB',pun:'Same as forgery',kw:'use forged document, present fake document as real'},
+
+  // ── CRIMINAL: GENERAL OFFENCES
+  {ipc:'34',bns:'3(5)',name:'Acts done by several persons in furtherance of common intention',cat:'Criminal – General',sub:'General',bail:'—',pun:'Same as principal offence',kw:'common intention, joint liability, acted together, all guilty'},
+  {ipc:'107',bns:'45',name:'Abetment',cat:'Criminal – General',sub:'General',bail:'—',pun:'Same as principal offence',kw:'abetment, instigate, help commit crime, facilitate offence'},
+  {ipc:'120A',bns:'61(1)',name:'Criminal conspiracy (definition)',cat:'Criminal – General',sub:'General',bail:'NB',pun:'Same as conspiracy offence',kw:'conspiracy definition, agreement to commit crime'},
+  {ipc:'120B',bns:'61(2)',name:'Punishment for criminal conspiracy',cat:'Criminal – General',sub:'General',bail:'NB',pun:'Death / Life / up to 6 months',kw:'criminal conspiracy punishment, planned together, conspired'},
+
+  // ── CRIMINAL: OFFENCES AGAINST REPUTATION
+  {ipc:'499',bns:'356(1)',name:'Defamation (definition)',cat:'Criminal – Reputation',sub:'Reputation',bail:'B',pun:'—',kw:'defamation definition, reputation, imputation, libel slander'},
+  {ipc:'500',bns:'356(2)',name:'Punishment for defamation',cat:'Criminal – Reputation',sub:'Reputation',bail:'B',pun:'Up to 2 years / fine / both',kw:'defamation, libel, slander, reputation harm, false statement'},
+  {ipc:'503',bns:'351(1)',name:'Criminal intimidation (definition)',cat:'Criminal – Reputation',sub:'Reputation',bail:'B',pun:'—',kw:'intimidation definition, threat'},
+  {ipc:'506',bns:'351(2)',name:'Punishment for criminal intimidation',cat:'Criminal – Reputation',sub:'Reputation',bail:'B',pun:'Up to 2 years / 7 years (death threat)',kw:'threat, intimidation, threaten, threaten to kill, threaten harm'},
+  {ipc:'507',bns:'352',name:'Criminal intimidation by anonymous communication',cat:'Criminal – Reputation',sub:'Reputation',bail:'B',pun:'Up to 2 years',kw:'anonymous threat, unknown threat, unsigned threat letter'},
+  {ipc:'504',bns:'353(1)',name:'Intentional insult to provoke breach of peace',cat:'Criminal – Reputation',sub:'Reputation',bail:'B',pun:'Up to 2 years',kw:'intentional insult, provoke, abuse to provoke fight'},
+
+  // ── CRIMINAL: PUBLIC SERVANT OFFENCES
+  {ipc:'166',bns:'202',name:'Public servant disobeying law to cause injury',cat:'Criminal – Public Servant',sub:'PublicSvt',bail:'B',pun:'Up to 1 year / fine / both',kw:'public servant abuse, disobey law, officer misconduct'},
+  {ipc:'167',bns:'203',name:'Public servant framing incorrect document',cat:'Criminal – Public Servant',sub:'PublicSvt',bail:'B',pun:'Up to 3 years',kw:'fake document government, false record, incorrect document officer'},
+  {ipc:'169',bns:'205',name:'Public servant unlawfully buying/bidding for property',cat:'Criminal – Public Servant',sub:'PublicSvt',bail:'B',pun:'Up to 2 years',kw:'officer bid property, government employee corruption'},
+
+  // ── CRIMINAL: CORRUPTION
+  {ipc:'—',bns:'PCA',name:'Prevention of Corruption Act 1988 (as amended 2018)',cat:'Criminal – Corruption',sub:'Corruption',bail:'NB',pun:'3–7 years',kw:'bribe, corruption, public servant bribe, demand money officer, PC Act'},
+
+  // ── CRIMINAL: CYBER / DIGITAL
+  {ipc:'—',bns:'ITA-66',name:'IT Act s.66 — Computer related offences',cat:'Criminal – Cyber',sub:'Cyber',bail:'B',pun:'Up to 3 years / ₹5 lakh',kw:'hacking, computer fraud, unauthorised access, cybercrime'},
+  {ipc:'—',bns:'ITA-66C',name:'IT Act s.66C — Identity theft',cat:'Criminal – Cyber',sub:'Cyber',bail:'NB',pun:'Up to 3 years + ₹1 lakh',kw:'identity theft, fake identity online, steal password, phishing'},
+  {ipc:'—',bns:'ITA-66D',name:'IT Act s.66D — Cheating by personation online',cat:'Criminal – Cyber',sub:'Cyber',bail:'NB',pun:'Up to 3 years + ₹1 lakh',kw:'online fraud, cheating online, fake profile, internet fraud'},
+  {ipc:'—',bns:'ITA-67',name:'IT Act s.67 — Publishing obscene material online',cat:'Criminal – Cyber',sub:'Cyber',bail:'NB',pun:'Up to 3 years + ₹5 lakh',kw:'obscene online, porn publish, sexually explicit online'},
+  {ipc:'—',bns:'ITA-67A',name:'IT Act s.67A — Publishing sexually explicit material',cat:'Criminal – Cyber',sub:'Cyber',bail:'NB',pun:'Up to 5 years + ₹10 lakh',kw:'sexually explicit, adult content publish, sex video leak, revenge porn'},
+  {ipc:'—',bns:'ITA-67B',name:'IT Act s.67B — Child pornography / CSAM',cat:'Criminal – Cyber',sub:'Cyber',bail:'NB',pun:'Up to 5 years + ₹10 lakh',kw:'CSAM, child pornography, child obscene material online'},
+  {ipc:'—',bns:'ITA-43',name:'IT Act s.43 — Damage to computer system (civil)',cat:'Civil – Cyber',sub:'Cyber',bail:'Civil',pun:'Up to ₹1 crore compensation',kw:'computer damage, data theft civil, unauthorised access civil'},
+
+  // ── CRIMINAL: DRUGS
+  {ipc:'—',bns:'NDPS-8',name:'NDPS Act s.8 — Prohibition on narcotic drugs',cat:'Criminal – Drugs',sub:'Drugs',bail:'NB',pun:'Depends on quantity (6 months – Life)',kw:'drug, narcotic, contraband, cannabis, heroin, cocaine, charas, ganja, drug possession'},
+  {ipc:'—',bns:'NDPS-20',name:'NDPS Act s.20 — Cannabis offences',cat:'Criminal – Drugs',sub:'Drugs',bail:'B/NB',pun:'1 year – Life (quantity-based)',kw:'ganja, cannabis, marijuana, weed, charas'},
+  {ipc:'—',bns:'NDPS-21',name:'NDPS Act s.21 — Manufactured drug offences',cat:'Criminal – Drugs',sub:'Drugs',bail:'NB',pun:'10 years – Life',kw:'heroin, cocaine, manufactured drug, synthetic drug'},
+  {ipc:'—',bns:'NDPS-27',name:'NDPS Act s.27 — Drug consumption',cat:'Criminal – Drugs',sub:'Drugs',bail:'B',pun:'Up to 1 year / 6 months (small qty)',kw:'drug addict, drug use, consume narcotics, drug addict treatment'},
+  {ipc:'—',bns:'NDPS-27A',name:'NDPS Act s.27A — Financing trafficking',cat:'Criminal – Drugs',sub:'Drugs',bail:'NB',pun:'10 years – Life',kw:'drug trafficking finance, fund drug trade'},
+
+  // ── CRIMINAL: SC/ST ATROCITIES
+  {ipc:'—',bns:'SCST-3',name:'SC/ST Prevention of Atrocities Act — s.3',cat:'Criminal – SC/ST',sub:'SCST',bail:'NB',pun:'6 months – 5 years',kw:'caste discrimination, atrocity, dalit, scheduled caste, scheduled tribe, untouchability'},
+
+  // ── CRIMINAL: NEGOTIABLE INSTRUMENTS
+  {ipc:'—',bns:'NI-138',name:'Negotiable Instruments Act s.138 — Cheque dishonour',cat:'Criminal – Finance',sub:'Finance',bail:'B',pun:'Up to 2 years / fine twice cheque amount / both',kw:'cheque bounce, dishonour cheque, cheque return, NI Act, bad cheque'},
+
+  // ── CIVIL: CONTRACT
+  {ipc:'—',bns:'ICA-73',name:'Indian Contract Act 1872 s.73 — Compensation for breach',cat:'Civil – Contract',sub:'Contract',bail:'Civil',pun:'Damages / compensation',kw:'breach of contract, contract violation, agreement breach, compensation contract'},
+  {ipc:'—',bns:'ICA-74',name:'Indian Contract Act 1872 s.74 — Liquidated damages',cat:'Civil – Contract',sub:'Contract',bail:'Civil',pun:'Liquidated / reasonable damages',kw:'liquidated damages, penalty clause, contract penalty'},
+  {ipc:'—',bns:'SA-10',name:'Specific Relief Act 1963 s.10 — Specific performance',cat:'Civil – Contract',sub:'Contract',bail:'Civil',pun:'Court order for specific performance',kw:'specific performance, force contract, agreement enforce, sale agreement property'},
+
+  // ── CIVIL: PROPERTY
+  {ipc:'—',bns:'TPA-54',name:'Transfer of Property Act 1882 s.54 — Sale',cat:'Civil – Property',sub:'CivilProp',bail:'Civil',pun:'Declaration / injunction',kw:'property sale, sale deed, conveyance, transfer property'},
+  {ipc:'—',bns:'TPA-105',name:'Transfer of Property Act s.105 — Lease',cat:'Civil – Property',sub:'CivilProp',bail:'Civil',pun:'Eviction / damages',kw:'lease, rent agreement, landlord tenant, lease deed'},
+  {ipc:'—',bns:'TPA-118',name:'Transfer of Property Act s.118 — Exchange',cat:'Civil – Property',sub:'CivilProp',bail:'Civil',pun:'Property title declaration',kw:'exchange property, swap land, barter property'},
+  {ipc:'—',bns:'TPA-122',name:'Transfer of Property Act s.122 — Gift',cat:'Civil – Property',sub:'CivilProp',bail:'Civil',pun:'Cancellation / declaration',kw:'gift deed, property gift, gifted property, voluntary transfer'},
+  {ipc:'—',bns:'RA-6',name:'Registration Act 1908 s.17 — Compulsory registration',cat:'Civil – Property',sub:'CivilProp',bail:'Civil',pun:'Document unenforceable if unregistered',kw:'property registration, register deed, mandatory registration, sub-registrar'},
+  {ipc:'—',bns:'LA-2013',name:'Land Acquisition Act 2013',cat:'Civil – Property',sub:'CivilProp',bail:'Civil',pun:'Enhanced compensation / rehab',kw:'land acquisition, compulsory acquisition, compensation land, government take land'},
+
+  // ── CIVIL: MOTOR VEHICLE / TORT
+  {ipc:'—',bns:'MVA-166',name:'Motor Vehicles Act s.166 — Compensation claim (MACT)',cat:'Civil – Tort',sub:'Tort',bail:'Civil',pun:'Compensation from insurer / owner',kw:'accident compensation, vehicle accident claim, motor accident, MACT, road accident insurance'},
+  {ipc:'—',bns:'MVA-184',name:'Motor Vehicles Act s.184 — Dangerous driving',cat:'Criminal – General',sub:'General',bail:'B',pun:'6 months – 1 year',kw:'dangerous driving, rash driving, speeding, reckless driving'},
+
+  // ── CIVIL: CONSUMER PROTECTION
+  {ipc:'—',bns:'CPA-35',name:'Consumer Protection Act 2019 s.35 — Complaint to district commission',cat:'Civil – Consumer',sub:'Consumer',bail:'Civil',pun:'Refund / replacement / compensation',kw:'consumer complaint, defective product, service deficiency, consumer forum, cheated by seller'},
+
+  // ── CIVIL: ENVIRONMENT
+  {ipc:'—',bns:'EPA-15',name:'Environment Protection Act 1986 s.15',cat:'Criminal – Environment',sub:'Environment',bail:'NB',pun:'Up to 5 years + ₹1 lakh',kw:'pollution, environmental violation, factory pollution, discharge effluent'},
+];
+
+const LIB_CATS=[
+  {key:'all',label:'All'},
+  {key:'Criminal – Body',label:'Body'},
+  {key:'Criminal – Women & Children',label:'Women & Children'},
+  {key:'Criminal – Family',label:'Criminal–Family'},
+  {key:'Civil – Family',label:'Civil–Family'},
+  {key:'Criminal – Property',label:'Property'},
+  {key:'Criminal – General',label:'General'},
+  {key:'Criminal – Reputation',label:'Reputation'},
+  {key:'Criminal – State',label:'State'},
+  {key:'Criminal – Public Order',label:'Public Order'},
+  {key:'Criminal – Cyber',label:'Cyber'},
+  {key:'Criminal – Drugs',label:'Drugs'},
+  {key:'Criminal – Finance',label:'Finance / NI'},
+  {key:'Criminal – Corruption',label:'Corruption'},
+  {key:'Criminal – SC/ST',label:'SC/ST'},
+  {key:'Civil – Contract',label:'Contract'},
+  {key:'Civil – Property',label:'Property–Civil'},
+  {key:'Civil – Consumer',label:'Consumer'},
+  {key:'Civil – Tort',label:'Tort / MVA'},
+  {key:'Criminal – Environment',label:'Environment'},
+];
+
+let libFilter='', libCat='all';
+
+function renderLibrary(){
+  const el=document.getElementById('libraryContent');
+  if(!el) return;
+  const q=libFilter.toLowerCase();
+  const rows=LIBRARY.filter(r=>{
+    const catOk=libCat==='all'||r.cat===libCat;
+    const qOk=!q||[r.ipc,r.bns,r.name,r.cat,r.kw].join(' ').toLowerCase().includes(q);
+    return catOk&&qOk;
+  });
+
+  el.innerHTML=`
+    <div class="search-row" style="border-width:1px;margin-bottom:12px;">
+      <input type="text" placeholder="Search sections, keywords, acts…" value="${libFilter}"
+        oninput="libFilter=this.value;renderLibrary()" style="font-size:14px;padding:10px 13px;">
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;">
+      ${LIB_CATS.map(c=>{
+        const active=libCat===c.key;
+        return `<button onclick="libCat='${c.key}';renderLibrary()" style="
+          font-family:'Courier New',monospace;font-size:10.5px;padding:7px 13px;
+          cursor:pointer;border-radius:4px;letter-spacing:.04em;text-transform:uppercase;
+          border:none;
+          background:${active
+            ? 'linear-gradient(180deg,#8b3030 0%,#6b1f1f 60%,#3a0a0a 100%)'
+            : 'linear-gradient(180deg,#ede7d8 0%,#d8d0be 100%)'};
+          color:${active?'#fff':'#5a5448'};
+          box-shadow:${active
+            ? '0 4px 0 #2a0808,0 5px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15)'
+            : '0 4px 0 #a09888,0 5px 6px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.65)'};
+          transform:translateY(${active?'2':'0'}px);
+          transition:transform .08s,box-shadow .08s;
+          position:relative;top:${active?'2':'0'}px;"
+          onmouseover="if(!${active}) this.style.transform='translateY(-1px)';this.style.boxShadow=${active?'\'0 4px 0 #2a0808,0 5px 6px rgba(0,0,0,.35)\'':'\'0 5px 0 #a09888,0 6px 7px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.7)\''};"
+          onmouseout="this.style.transform='translateY(${active?'2':'0'}px)';this.style.boxShadow=${active?'\'0 4px 0 #2a0808,0 5px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15)\'':'\'0 4px 0 #a09888,0 5px 6px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.65)\''};"
+          onmousedown="this.style.transform='translateY(3px)';this.style.boxShadow='0 1px 0 #a09888,inset 0 2px 3px rgba(0,0,0,.1)';"
+          onmouseup="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 0 #a09888,0 5px 6px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.65)';">
+          ${c.label}</button>`;
+      }).join('')}
+    </div>
+    <div style="font-family:'Courier New',monospace;font-size:10px;color:var(--muted);margin-bottom:10px;">
+      ${rows.length} of ${LIBRARY.length} entries · Click any row to search in AI engine
+    </div>
+    <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:600px;">
+      <thead><tr style="border-bottom:2px solid var(--ink);">
+        ${['IPC','BNS / Act','Offence / Provision','Domain','Bail','Punishment'].map(h=>`
+          <th style="padding:7px 8px;font-family:'Courier New',monospace;font-size:9px;
+          letter-spacing:.07em;color:var(--gold);text-transform:uppercase;font-weight:normal;text-align:left;
+          white-space:nowrap;">${h}</th>`).join('')}
+      </tr></thead>
+      <tbody>${rows.map((r,i)=>`
+        <tr style="border-bottom:1px solid var(--rule);background:${i%2===0?'#fff':'#faf7f2'};cursor:pointer;transition:background .1s;"
+            onmouseover="this.style.background='#f0e8d6'"
+            onmouseout="this.style.background='${i%2===0?'#fff':'#faf7f2'}'"
+            onclick="document.getElementById('mainSearch').value='${r.name.replace(/'/g,'')}';switchTabTo('search');">
+          <td style="padding:8px;font-family:'Courier New',monospace;font-size:11.5px;color:var(--crimson);white-space:nowrap;">${r.ipc}</td>
+          <td style="padding:8px;font-family:'Courier New',monospace;font-size:11.5px;color:var(--gold);white-space:nowrap;">${r.bns}</td>
+          <td style="padding:8px;"><strong style="font-size:13px;">${r.name}</strong><br>
+            <span style="font-size:10.5px;color:var(--muted);">${r.kw}</span></td>
+          <td style="padding:8px;font-family:'Courier New',monospace;font-size:10px;color:var(--blue);white-space:nowrap;">${r.cat.replace('Criminal – ','').replace('Civil – ','')}</td>
+          <td style="padding:8px;font-size:11.5px;white-space:nowrap;
+            color:${r.bail==='B'||r.bail==='Bailable'?'var(--green)':r.bail==='Civil'?'var(--blue)':'var(--crimson)'};">
+            ${r.bail==='NB'?'Non-bail':r.bail==='B'?'Bailable':r.bail}</td>
+          <td style="padding:8px;font-size:11.5px;">${r.pun}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>
+    <div style="font-family:'Courier New',monospace;font-size:10.5px;color:var(--muted);margin-top:12px;padding:10px;border:1px dashed var(--rule);">
+      BNS / new Acts apply to offences on or after 1 July 2024. IPC/CrPC/Evidence Act apply to offences before that date. Civil proceedings follow the CPC. Click any row to run it through the AI engine in §1.
+    </div>`;
+}
+
+// ── COMMITTEE GATE ─────────────────────────────────
+function renderCommitteeGate(){
+  const el=document.getElementById('committeeGate');
+  if(!el) return;
+  if(!currentUser||!currentUser.committeeVerified){ showRoleGate('committee'); return; }
+  el.innerHTML=`
+    <p class="panel-desc">You are an active Advisory Committee member. Cases matching your specializations appear here for your advisory vote. Your vote carries a <strong>1.5× weight multiplier</strong> for specialization-matched cases.</p>
+    ${!currentVerdictOptions.length
+      ?`<div class="notice">No live cases in the queue yet. Submit facts in §1 and click "Generate Verdict Suggestions" to create a case for committee review.</div>
+        <div style="border:1px solid var(--rule);background:#fff;padding:18px;">
+          <div class="sub-lbl">Demo case in queue <span class="notif-dot"></span></div>
+          <div style="font-size:14px;font-weight:bold;margin-bottom:4px;">Domestic cruelty &amp; hurt — active matter</div>
+          <div style="font-family:'Courier New',monospace;font-size:11px;color:var(--muted);margin-bottom:10px;">BNS 85 · BNS 115 · Submitted today · Matches your specialization</div>
+          <div style="font-size:13.5px;margin-bottom:14px;">Applicant describes repeated physical assault by spouse with drug dependency. AI matched BNS 85, BNS 115, PWDVA. Three verdict options generated. 2 of 4 committee advocates have voted.</div>
+          <button class="sel-btn" onclick="alert('Live platform: opens full case brief + AI options + your vote form. Use §1 in this session to generate a real case.')">Review &amp; vote →</button>
+        </div>`
+      :`<div id="committeeResult"></div>`}
+  `;
+  if(currentVerdictOptions.length){
+    const r=document.getElementById('committeeResult');
+    if(r) renderCommittee(r);
+  }
+}
+
+// ── PROFILE STATE ──────────────────────────────
+async function callClaude(sys,msg,onChunk){
+  const resp=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,stream:true,system:sys,messages:[{role:'user',content:msg}]})
+  });
+  if(!resp.ok) throw new Error('API '+resp.status);
+  const reader=resp.body.getReader(), dec=new TextDecoder();
+  let buf='';
+  while(true){
+    const {done,value}=await reader.read();
+    if(done) break;
+    buf+=dec.decode(value,{stream:true});
+    const lines=buf.split('\n');
+    buf=lines.pop();
+    for(const l of lines){
+      if(!l.startsWith('data: ')) continue;
+      const d=l.slice(6).trim();
+      if(d==='[DONE]') continue;
+      try{const p=JSON.parse(d);if(p.type==='content_block_delta'&&p.delta?.text)onChunk(p.delta.text);}catch{}
+    }
+  }
+}
+
+// ── §1 SEARCH ──────────────────────────────────
+async function runSearch(){
+  const q=document.getElementById('mainSearch').value.trim();
+  if(!q) return;
+  currentFacts=q;
+  advocateVotes={};
+  if(currentUser) currentUser.searches=(currentUser.searches||0)+1;
+  const btn=document.getElementById('searchBtn');
+  btn.disabled=true; btn.textContent='Searching…';
+  const out=document.getElementById('searchResult');
+  out.innerHTML='<div class="ai-box loading"><div class="scales-loader"><svg viewBox="0 0 340 210" xmlns="http://www.w3.org/2000/svg"><defs><style>.bm{transform-origin:170px 74px;animation:sw 2.8s ease-in-out infinite;}.pl{animation:pL 2.8s ease-in-out infinite;}.pr{animation:pR 2.8s ease-in-out infinite;}.rs{transform-origin:170px 105px;animation:sp 1.6s linear infinite;}@keyframes sw{0%{transform:rotate(0deg)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}100%{transform:rotate(0deg)}}@keyframes pL{0%{transform:translateY(0)}25%{transform:translateY(16px)}75%{transform:translateY(-16px)}100%{transform:translateY(0)}}@keyframes pR{0%{transform:translateY(0)}25%{transform:translateY(-16px)}75%{transform:translateY(16px)}100%{transform:translateY(0)}}@keyframes sp{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style></defs><circle cx="170" cy="105" r="44" fill="none" stroke="#c8bfa8" stroke-width="0.8" stroke-dasharray="3 5" opacity="0.5"/><g class="rs"><circle cx="170" cy="61" r="4" fill="#8b6914"/><circle cx="170" cy="105" r="44" fill="none" stroke="#8b6914" stroke-width="2.5" stroke-dasharray="110 170" stroke-linecap="round"/></g><rect x="166" y="140" width="8" height="45" rx="2" fill="#5a4830"/><rect x="148" y="180" width="44" height="7" rx="3" fill="#4a3820"/><rect x="156" y="173" width="28" height="9" rx="2" fill="#5a4830"/><circle cx="170" cy="51" r="4" fill="#8b6914"/><rect x="168" y="54" width="4" height="20" rx="1" fill="#7a5a28"/><circle cx="170" cy="74" r="3.5" fill="#c8a040"/><g class="bm"><rect x="95" y="72" width="150" height="5" rx="2.5" fill="#7a5a28"/><line x1="105" y1="74" x2="105" y2="97" stroke="#9a7a48" stroke-width="1.5" stroke-dasharray="3 2"/><line x1="235" y1="74" x2="235" y2="97" stroke="#9a7a48" stroke-width="1.5" stroke-dasharray="3 2"/></g><g class="pl"><path d="M84 107 Q105 115 126 107" fill="#c8a040" stroke="#8b6914" stroke-width="1"/><ellipse cx="105" cy="110" rx="21" ry="5" fill="#8b6914" opacity="0.5"/><circle cx="100" cy="104" r="3" fill="#e0c060" opacity="0.85"/><circle cx="107" cy="102" r="3.5" fill="#e0c060" opacity="0.9"/><circle cx="114" cy="105" r="2.5" fill="#e0c060" opacity="0.75"/></g><g class="pr"><path d="M214 107 Q235 115 256 107" fill="#c8a040" stroke="#8b6914" stroke-width="1"/><ellipse cx="235" cy="110" rx="21" ry="5" fill="#8b6914" opacity="0.5"/><circle cx="228" cy="103" r="3.5" fill="#e0c060" opacity="0.9"/><circle cx="236" cy="101" r="3" fill="#e0c060" opacity="0.85"/><circle cx="243" cy="104" r="3" fill="#e0c060" opacity="0.8"/><circle cx="237" cy="107" r="2" fill="#e0c060" opacity="0.7"/></g></svg></div><div class="scales-msg">Reading your input and identifying sections…</div></div>';
+  const sys=`You are Dhara, an Indian legal research assistant. For any sentence, keyword, section number, or incident description you receive:
+1. Identify ALL relevant IPC sections and their BNS 2023 equivalents (IPC governs offences before 1 July 2024; BNS governs those on/after).
+2. For each section: section number (IPC + BNS), section name, key elements to prove, bailable/non-bailable, punishment range.
+3. Flag parallel statutes: PWDVA 2005 for domestic violence, NDPS 1985 for drug offences, POCSO for child offences, etc.
+4. For plain-language incidents: extract legal facts first, then match.
+5. End with GAPS/EVIDENCE NEEDED — what facts would be critical to establish.
+Format with clear section headers. Do NOT give a verdict or legal advice. You are a research reference tool.`;
+  let full='', started=false;
+  try{
+    await callClaude(sys,q,chunk=>{
+      full+=chunk;
+      if(!started){started=true;out.innerHTML='<div class="sub-lbl">Matched sections &amp; analysis</div><div class="ai-box" id="streamBox"></div>';}
+      document.getElementById('streamBox').textContent=full;
+    });
+    currentSections=full;
+    out.innerHTML+='<hr class="div"><button class="primary-btn" style="margin-right:10px;" onclick="runVerdicts()">→ Generate Verdict Suggestions</button><button class="primary-btn" style="background:var(--blue);" onclick="switchTabTo(\'casefile\')">→ Prepare Case File</button>';
+  }catch(e){
+    out.innerHTML=`<div class="ai-box error">Engine error: ${e.message}</div>`;
+  }
+  btn.disabled=false; btn.textContent='Search';
+}
+
+// ── §2 VERDICTS ──────────────────────────────────
+async function runVerdicts(){
+  if(!currentFacts) return;
+  switchTabTo('verdict');
+  const el=document.getElementById('verdictResult');
+  el.innerHTML='<div class="ai-box loading"><div class="scales-loader"><svg viewBox="0 0 340 210" xmlns="http://www.w3.org/2000/svg"><defs><style>.bm{transform-origin:170px 74px;animation:sw 2.8s ease-in-out infinite;}.pl{animation:pL 2.8s ease-in-out infinite;}.pr{animation:pR 2.8s ease-in-out infinite;}.rs{transform-origin:170px 105px;animation:sp 1.6s linear infinite;}@keyframes sw{0%{transform:rotate(0deg)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}100%{transform:rotate(0deg)}}@keyframes pL{0%{transform:translateY(0)}25%{transform:translateY(16px)}75%{transform:translateY(-16px)}100%{transform:translateY(0)}}@keyframes pR{0%{transform:translateY(0)}25%{transform:translateY(-16px)}75%{transform:translateY(16px)}100%{transform:translateY(0)}}@keyframes sp{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style></defs><circle cx="170" cy="105" r="44" fill="none" stroke="#c8bfa8" stroke-width="0.8" stroke-dasharray="3 5" opacity="0.5"/><g class="rs"><circle cx="170" cy="61" r="4" fill="#8b6914"/><circle cx="170" cy="105" r="44" fill="none" stroke="#8b6914" stroke-width="2.5" stroke-dasharray="110 170" stroke-linecap="round"/></g><rect x="166" y="140" width="8" height="45" rx="2" fill="#5a4830"/><rect x="148" y="180" width="44" height="7" rx="3" fill="#4a3820"/><rect x="156" y="173" width="28" height="9" rx="2" fill="#5a4830"/><circle cx="170" cy="51" r="4" fill="#8b6914"/><rect x="168" y="54" width="4" height="20" rx="1" fill="#7a5a28"/><circle cx="170" cy="74" r="3.5" fill="#c8a040"/><g class="bm"><rect x="95" y="72" width="150" height="5" rx="2.5" fill="#7a5a28"/><line x1="105" y1="74" x2="105" y2="97" stroke="#9a7a48" stroke-width="1.5" stroke-dasharray="3 2"/><line x1="235" y1="74" x2="235" y2="97" stroke="#9a7a48" stroke-width="1.5" stroke-dasharray="3 2"/></g><g class="pl"><path d="M84 107 Q105 115 126 107" fill="#c8a040" stroke="#8b6914" stroke-width="1"/><ellipse cx="105" cy="110" rx="21" ry="5" fill="#8b6914" opacity="0.5"/><circle cx="100" cy="104" r="3" fill="#e0c060" opacity="0.85"/><circle cx="107" cy="102" r="3.5" fill="#e0c060" opacity="0.9"/><circle cx="114" cy="105" r="2.5" fill="#e0c060" opacity="0.75"/></g><g class="pr"><path d="M214 107 Q235 115 256 107" fill="#c8a040" stroke="#8b6914" stroke-width="1"/><ellipse cx="235" cy="110" rx="21" ry="5" fill="#8b6914" opacity="0.5"/><circle cx="228" cy="103" r="3.5" fill="#e0c060" opacity="0.9"/><circle cx="236" cy="101" r="3" fill="#e0c060" opacity="0.85"/><circle cx="243" cy="104" r="3" fill="#e0c060" opacity="0.8"/><circle cx="237" cy="107" r="2" fill="#e0c060" opacity="0.7"/></g></svg></div><div class="scales-msg">Analysing precedent patterns…</div></div>';
+  const sys=`You are Dhara's verdict-pattern analyser. Given case facts and matched sections, generate exactly 3 ranked outcome options based on Indian court precedent patterns.
+For each option write:
+OPTION [number]: [Short label]
+REASONING: 2–3 sentences on what fact pattern leads to this outcome.
+KEY PRECEDENTS: 1–2 known SC/HC citation names if you know them, else "general practice pattern".
+CONFIDENCE: High / Medium / Low
+WHAT COULD CHANGE THIS: One key factor.
+Separate each option with a blank line. End all three with: "Qualified advocate review required before relying on any option."`;
+  let full='', started=false;
+  try{
+    await callClaude(sys,`Facts: ${currentFacts}\n\nSections:\n${currentSections}`,chunk=>{
+      full+=chunk;
+      if(!started){started=true;el.innerHTML='<div class="sub-lbl">Ranked verdict options — select one for review</div>';}
+      renderVerdictCards(el,full);
+    });
+    currentVerdictOptions=parseOptions(full);
+    advocateVotes={};
+    if(advocatesEnabled) renderAdvocates();
+    renderCommittee();
+  }catch(e){
+    el.innerHTML=`<div class="ai-box error">Error: ${e.message}</div>`;
+  }
+}
+function renderVerdictCards(el,text){
+  const blocks=text.split(/(?=OPTION\s*\[?\d)/i).filter(b=>b.trim());
+  if(blocks.length<2){el.innerHTML='<div class="sub-lbl">Generating…</div><div class="ai-box">'+esc(text)+'</div>';return;}
+  const ranks=['①','②','③'];
+  el.innerHTML='<div class="sub-lbl">Ranked verdict options — select one for review</div><div>'+
+    blocks.map((b,i)=>{
+      const label=(b.match(/OPTION\s*\[?\d\]?:?\s*(.+)/i)||[])[1]||'Option '+(i+1);
+      const conf=(b.match(/CONFIDENCE:\s*(\w+)/i)||[])[1]||'';
+      return `<div class="vcard">
+        <div class="vcard-hd">
+          <div class="vrank">${ranks[i]||i+1}</div>
+          <div class="vtitle">${esc(label.replace(/\*/g,'').trim())}</div>
+          <div class="vconf"><span class="cval">${conf}</span>confidence</div>
+        </div>
+        <div class="vbody">${esc(b.replace(/OPTION\s*\[?\d\]?:?\s*.+\n?/i,'').trim())}</div>
+        <div class="vmeta"><button class="sel-btn" onclick="selectVerdict(${i})">Select for human review →</button></div>
+      </div>`;
+    }).join('')+'</div>';
+}
+function parseOptions(text){
+  return text.split(/(?=OPTION\s*\[?\d)/i).filter(b=>b.trim()).map((b,i)=>{
+    const label=(b.match(/OPTION\s*\[?\d\]?:?\s*(.+)/i)||[])[1]||'Option '+(i+1);
+    return {label:label.replace(/\*/g,'').trim(),body:b};
+  });
+}
+function selectVerdict(i){
+  const o=currentVerdictOptions[i];
+  if(!o) return;
+  if(currentUser) currentUser.cases=(currentUser.cases||0)+1;
+  alert(`Selected for review:\n"${o.label}"\n\nThis selection should be confirmed by a licensed advocate before any filing or action.`);
+}
+
+// ── §3 CASE FILE ────────────────────────────────
+async function generateCasefile(){
+  if(!currentFacts){alert('Run §1 first to populate case facts.');return;}
+  const btn=document.getElementById('casefileBtn');
+  btn.disabled=true; btn.textContent='Generating…';
+  const ap={name:document.getElementById('ap_name').value||'[not entered]',age:document.getElementById('ap_age').value||'[not entered]',addr:document.getElementById('ap_addr').value||'[not entered]',phone:document.getElementById('ap_phone').value||'[not entered]'};
+  const op={name:document.getElementById('op_name').value||'[not entered]',age:document.getElementById('op_age').value||'[not entered]',rel:document.getElementById('op_rel').value||'[not entered]',addr:document.getElementById('op_addr').value||'[not entered]'};
+  const out=document.getElementById('casefileOutput');
+  out.innerHTML='<div class="ai-box loading"><div class="scales-loader"><svg viewBox="0 0 340 210" xmlns="http://www.w3.org/2000/svg"><defs><style>.bm{transform-origin:170px 74px;animation:sw 2.8s ease-in-out infinite;}.pl{animation:pL 2.8s ease-in-out infinite;}.pr{animation:pR 2.8s ease-in-out infinite;}.rs{transform-origin:170px 105px;animation:sp 1.6s linear infinite;}@keyframes sw{0%{transform:rotate(0deg)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}100%{transform:rotate(0deg)}}@keyframes pL{0%{transform:translateY(0)}25%{transform:translateY(16px)}75%{transform:translateY(-16px)}100%{transform:translateY(0)}}@keyframes pR{0%{transform:translateY(0)}25%{transform:translateY(-16px)}75%{transform:translateY(16px)}100%{transform:translateY(0)}}@keyframes sp{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style></defs><circle cx="170" cy="105" r="44" fill="none" stroke="#c8bfa8" stroke-width="0.8" stroke-dasharray="3 5" opacity="0.5"/><g class="rs"><circle cx="170" cy="61" r="4" fill="#8b6914"/><circle cx="170" cy="105" r="44" fill="none" stroke="#8b6914" stroke-width="2.5" stroke-dasharray="110 170" stroke-linecap="round"/></g><rect x="166" y="140" width="8" height="45" rx="2" fill="#5a4830"/><rect x="148" y="180" width="44" height="7" rx="3" fill="#4a3820"/><rect x="156" y="173" width="28" height="9" rx="2" fill="#5a4830"/><circle cx="170" cy="51" r="4" fill="#8b6914"/><rect x="168" y="54" width="4" height="20" rx="1" fill="#7a5a28"/><circle cx="170" cy="74" r="3.5" fill="#c8a040"/><g class="bm"><rect x="95" y="72" width="150" height="5" rx="2.5" fill="#7a5a28"/><line x1="105" y1="74" x2="105" y2="97" stroke="#9a7a48" stroke-width="1.5" stroke-dasharray="3 2"/><line x1="235" y1="74" x2="235" y2="97" stroke="#9a7a48" stroke-width="1.5" stroke-dasharray="3 2"/></g><g class="pl"><path d="M84 107 Q105 115 126 107" fill="#c8a040" stroke="#8b6914" stroke-width="1"/><ellipse cx="105" cy="110" rx="21" ry="5" fill="#8b6914" opacity="0.5"/><circle cx="100" cy="104" r="3" fill="#e0c060" opacity="0.85"/><circle cx="107" cy="102" r="3.5" fill="#e0c060" opacity="0.9"/><circle cx="114" cy="105" r="2.5" fill="#e0c060" opacity="0.75"/></g><g class="pr"><path d="M214 107 Q235 115 256 107" fill="#c8a040" stroke="#8b6914" stroke-width="1"/><ellipse cx="235" cy="110" rx="21" ry="5" fill="#8b6914" opacity="0.5"/><circle cx="228" cy="103" r="3.5" fill="#e0c060" opacity="0.9"/><circle cx="236" cy="101" r="3" fill="#e0c060" opacity="0.85"/><circle cx="243" cy="104" r="3" fill="#e0c060" opacity="0.8"/><circle cx="237" cy="107" r="2" fill="#e0c060" opacity="0.7"/></g></svg></div><div class="scales-msg">Assembling draft complaint…</div></div>';
+  const sys=`Generate a structured formal Indian legal draft complaint document. Include:
+1. DRAFT COMPLAINT / APPLICATION header with date
+2. APPLICANT DETAILS section
+3. OPPOSITE PARTY / RESPONDENT section
+4. STATEMENT OF FACTS (from incident description — do not add fictional facts)
+5. APPLICABLE LEGAL PROVISIONS (from the section analysis)
+6. RELIEF SOUGHT (appropriate to the sections)
+7. VERIFICATION CLAUSE
+8. Final note: "DRAFT — Requires review and signature by a licensed advocate before filing."
+Use formal Indian legal language throughout.`;
+  const msg=`Applicant: ${ap.name}, Age: ${ap.age}, Address: ${ap.addr}, Contact: ${ap.phone}
+Opposite party: ${op.name}, Age: ${op.age}, Relationship: ${op.rel}, Address: ${op.addr}
+Incident: ${currentFacts}
+Legal sections: ${currentSections.slice(0,700)}`;
+  let full='';
+  try{
+    await callClaude(sys,msg,chunk=>{full+=chunk;out.innerHTML=`<div class="casefile-out">${esc(full)}</div>`;});
+    out.innerHTML+=`<br><button class="primary-btn" onclick="navigator.clipboard.writeText(document.querySelector('.casefile-out').textContent).then(()=>alert('Copied!'))">Copy to clipboard</button>`;
+    if(currentUser) currentUser.cases=(currentUser.cases||0)+1;
+  }catch(e){out.innerHTML=`<div class="ai-box error">Error: ${e.message}</div>`;}
+  btn.disabled=false; btn.textContent='Generate Draft Case File';
+}
+
+// ── §4 ADVISORY COMMITTEE ────────────────────────
+function toggleAdvocates(){
+  advocatesEnabled=!advocatesEnabled;
+  document.getElementById('advToggle').classList.toggle('on',advocatesEnabled);
+  document.getElementById('advocateList').style.display=advocatesEnabled?'block':'none';
+  if(advocatesEnabled) renderAdvocates();
+}
+function renderAdvocates(){
+  const opts=currentVerdictOptions.length
+    ? currentVerdictOptions.map((o,i)=>`<option value="${i}">${i+1}. ${o.label.slice(0,38)}</option>`).join('')
+    : '<option value="">Run §2 first</option>';
+  document.getElementById('advocateList').innerHTML=ADVOCATES.map(a=>{
+    const voted=advocateVotes[a.id]!==undefined;
+    return `<div class="adv-card">
+      <div class="adv-name">${a.name}</div>
+      <div class="adv-spec">${a.spec}</div>
+      ${voted?`<div class="adv-voted">✓ Voted: Option ${parseInt(advocateVotes[a.id])+1}</div>`
+        :`<select id="vote-${a.id}"><option value="">— choose option —</option>${opts}</select>
+         <button class="adv-vote-btn" onclick="castVote('${a.id}')">Cast vote</button>`}
+    </div>`;
+  }).join('');
+}
+function castVote(id){
+  const sel=document.getElementById('vote-'+id);
+  if(!sel||sel.value==='') return;
+  advocateVotes[id]=sel.value;
+  renderAdvocates();
+  renderCommittee();
+}
+function renderCommittee(container){
+  const el=container||document.getElementById('committeeResult');
+  if(!el) return;
+  if(!currentVerdictOptions.length){el.innerHTML='<div class="empty">Generate verdict suggestions in §2 first, then return here to see the committee tally.</div>';return;}
+  if(!advocatesEnabled&&!container){el.innerHTML='<div class="empty">Enable the advisory panel toggle in the sidebar to allow advocates to vote.</div>';return;}
+  const counts=currentVerdictOptions.map(()=>0);
+  Object.values(advocateVotes).forEach(v=>{if(counts[parseInt(v)]!==undefined) counts[parseInt(v)]++;});
+  const total=ADVOCATES.length, voted=Object.keys(advocateVotes).length;
+  el.innerHTML=`<div class="sub-lbl">${voted} of ${total} advocates have voted</div>`+
+    currentVerdictOptions.map((o,i)=>{
+      const pct=total?Math.round(counts[i]/total*100):0;
+      return `<div class="tally-row">
+        <div><strong>Option ${i+1}:</strong> ${esc(o.label.slice(0,55))}<div class="tbar"><div class="tbar-fill" style="width:${pct}%"></div></div></div>
+        <div class="tcnt">${counts[i]}/${total}</div>
+      </div>`;
+    }).join('')+
+    `<div class="notice" style="margin-top:14px;">Votes are advisory only. In a live system each vote is timestamped and verified against BCI registration. Final verdict selection remains with the human decision-maker.</div>`;
+}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ── INIT ─────────────────────────────────────────
+renderLibrary();
+</script>
+<!-- ── FLOATING ANGEL (bottom-right white area) ── -->
+<div class="angel-float">
+<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+<defs><style>
+.xb{transform-origin:70px 58px;animation:xsw 3s ease-in-out infinite;}
+.xpl{animation:xpL 3s ease-in-out infinite;}
+.xpr{animation:xpR 3s ease-in-out infinite;}
+.xrs{transform-origin:70px 58px;animation:xsp 2s linear infinite;}
+.xwl{transform-origin:22px 50px;animation:xwL 3.2s ease-in-out infinite;}
+.xwr{transform-origin:52px 50px;animation:xwR 3.2s ease-in-out infinite;}
+.xhl{transform-origin:34px 10px;animation:xhg 2.5s ease-in-out infinite;}
+@keyframes xsw{0%{transform:rotate(0deg)}30%{transform:rotate(14deg)}70%{transform:rotate(-14deg)}100%{transform:rotate(0deg)}}
+@keyframes xpL{0%{transform:translateY(0)}30%{transform:translateY(11px)}70%{transform:translateY(-11px)}100%{transform:translateY(0)}}
+@keyframes xpR{0%{transform:translateY(0)}30%{transform:translateY(-11px)}70%{transform:translateY(11px)}100%{transform:translateY(0)}}
+@keyframes xsp{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes xwL{0%{transform:rotate(0deg)}30%{transform:rotate(-8deg)}70%{transform:rotate(6deg)}100%{transform:rotate(0deg)}}
+@keyframes xwR{0%{transform:rotate(0deg)}30%{transform:rotate(8deg)}70%{transform:rotate(-6deg)}100%{transform:rotate(0deg)}}
+@keyframes xhg{0%,100%{opacity:0.6;transform:scaleX(0.9)}50%{opacity:1;transform:scaleX(1.1)}}
+</style></defs>
+
+<!-- HALO -->
+<g class="xhl"><ellipse cx="34" cy="10" rx="14" ry="4" fill="none" stroke="#e8c030" stroke-width="2.2" opacity="0.95"/></g>
+
+<!-- shadow beneath feet -->
+<ellipse cx="34" cy="116" rx="16" ry="3" fill="#8b6914" opacity="0.12"/>
+
+<!-- LEFT WING -->
+<g class="xwl">
+  <path d="M22 50 C4 36 -2 18 6 3 C15 16 20 34 22 50Z" fill="#f5eed8" stroke="#ddd0a8" stroke-width="0.7" opacity="0.95"/>
+  <path d="M22 56 C6 42 0 26 7 12" fill="none" stroke="#d8c898" stroke-width="0.6" opacity="0.55"/>
+  <path d="M22 63 C8 50 3 36 9 20" fill="none" stroke="#d8c898" stroke-width="0.5" opacity="0.4"/>
+  <path d="M22 70 C10 58 6 44 11 30" fill="none" stroke="#d8c898" stroke-width="0.4" opacity="0.3"/>
+</g>
+
+<!-- RIGHT WING -->
+<g class="xwr">
+  <path d="M52 50 C68 36 73 18 65 3 C57 16 53 34 52 50Z" fill="#f5eed8" stroke="#ddd0a8" stroke-width="0.7" opacity="0.95"/>
+  <path d="M52 56 C66 42 72 26 65 12" fill="none" stroke="#d8c898" stroke-width="0.6" opacity="0.55"/>
+  <path d="M52 63 C64 50 69 36 62 20" fill="none" stroke="#d8c898" stroke-width="0.5" opacity="0.4"/>
+  <path d="M52 70 C62 58 67 44 60 30" fill="none" stroke="#d8c898" stroke-width="0.4" opacity="0.3"/>
+</g>
+
+<!-- ROBE body -->
+<path d="M21 65 C18 80 16 94 14 110 C21 113 28 114 34 114 C40 114 47 113 54 110 C52 94 50 80 47 65Z" fill="#ede2cc" stroke="#ccb898" stroke-width="0.8"/>
+<!-- robe folds -->
+<path d="M26 67 C24 80 23 93 22 108" fill="none" stroke="#c8a888" stroke-width="0.5" opacity="0.5"/>
+<path d="M42 67 C44 80 45 93 46 108" fill="none" stroke="#c8a888" stroke-width="0.5" opacity="0.5"/>
+<!-- hem decoration -->
+<path d="M15 109 Q34 116 53 109" fill="none" stroke="#c8a888" stroke-width="1"/>
+
+<!-- NECK -->
+<rect x="30" y="48" width="8" height="10" rx="3" fill="#eec09a"/>
+
+<!-- HEAD — slightly bigger for cuteness -->
+<ellipse cx="34" cy="36" rx="13" ry="14" fill="#eec09a" stroke="#d4a880" stroke-width="0.8"/>
+
+<!-- CHEEKS cute blush -->
+<ellipse cx="25" cy="39" rx="4" ry="2.5" fill="#f0a090" opacity="0.3"/>
+<ellipse cx="43" cy="39" rx="4" ry="2.5" fill="#f0a090" opacity="0.3"/>
+
+<!-- HAIR -->
+<ellipse cx="34" cy="23" rx="12" ry="6" fill="#7a4e1c"/>
+<path d="M22 30 C19 38 18 48 20 56" fill="none" stroke="#7a4e1c" stroke-width="3" stroke-linecap="round"/>
+<path d="M46 30 C49 38 50 48 48 56" fill="none" stroke="#7a4e1c" stroke-width="3" stroke-linecap="round"/>
+<!-- hair curl detail -->
+<path d="M22 54 C20 58 22 62 24 60" fill="none" stroke="#7a4e1c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M46 54 C48 58 46 62 44 60" fill="none" stroke="#7a4e1c" stroke-width="1.8" stroke-linecap="round"/>
+
+<!-- BLINDFOLD RIBBON — crimson, across eyes -->
+<rect x="20" y="31" width="28" height="8" rx="2.5" fill="#6b1f1f"/>
+<!-- highlight on ribbon -->
+<rect x="20" y="31" width="28" height="2.5" rx="2" fill="#8b3030" opacity="0.5"/>
+<!-- knot on right -->
+<ellipse cx="49" cy="35" rx="4.5" ry="3.5" fill="#8b2828"/>
+<!-- knot highlight -->
+<ellipse cx="48" cy="33.5" rx="2" ry="1.2" fill="#a83838" opacity="0.6"/>
+<!-- ribbon tails flowing right and down -->
+<path d="M50 32 C58 27 66 25 70 21" fill="none" stroke="#8b2828" stroke-width="2" stroke-linecap="round"/>
+<path d="M70 21 C72 19 73 17 71 16" fill="none" stroke="#6b1818" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M50 38 C58 43 65 46 68 51" fill="none" stroke="#8b2828" stroke-width="2" stroke-linecap="round"/>
+<path d="M68 51 C70 54 70 57 68 57" fill="none" stroke="#6b1818" stroke-width="1.5" stroke-linecap="round"/>
+
+<!-- CUTE SMILE -->
+<path d="M28 46 C30 50 32 51 34 51 C36 51 38 50 40 46" fill="none" stroke="#c09070" stroke-width="1.2" opacity="0.7"/>
+
+<!-- NOSE -->
+<ellipse cx="34" cy="43" rx="2" ry="1.3" fill="#d4a070" opacity="0.4"/>
+
+<!-- ARM raised right — holding scales up -->
+<path d="M47 67 C55 59 63 53 70 47" fill="none" stroke="#eec09a" stroke-width="6" stroke-linecap="round"/>
+<path d="M47 67 C55 59 63 53 70 47" fill="none" stroke="#d4a880" stroke-width="0.9"/>
+<!-- hand fingers -->
+<circle cx="71" cy="46" r="3.5" fill="#eec09a" stroke="#d4a880" stroke-width="0.7"/>
+<circle cx="74" cy="43" r="2.2" fill="#eec09a"/>
+<circle cx="77" cy="41" r="1.8" fill="#eec09a"/>
+
+<!-- LEFT ARM gently at side -->
+<path d="M21 67 C16 75 13 84 12 92" fill="none" stroke="#eec09a" stroke-width="5" stroke-linecap="round"/>
+<path d="M21 67 C16 75 13 84 12 92" fill="none" stroke="#d4a880" stroke-width="0.8"/>
+
+<!-- ── SCALES held in raised hand ── -->
+<!-- handle pole -->
+<line x1="72" y1="46" x2="72" y2="33" stroke="#a08040" stroke-width="1.8" stroke-linecap="round"/>
+<!-- top ornament -->
+<circle cx="72" cy="31" r="2.8" fill="#c8a030"/>
+<circle cx="72" cy="31" r="1.4" fill="#e8c840"/>
+<!-- pivot -->
+<circle cx="72" cy="37" r="2.2" fill="#b09030"/>
+
+<!-- BEAM rotating around pivot -->
+<g class="xb">
+  <rect x="53" y="35" width="38" height="3.5" rx="1.8" fill="#7a5a28"/>
+  <!-- left chain -->
+  <line x1="56" y1="37" x2="56" y2="56" stroke="#a08048" stroke-width="1.2" stroke-dasharray="2.5 2"/>
+  <!-- right chain -->
+  <line x1="88" y1="37" x2="88" y2="56" stroke="#a08048" stroke-width="1.2" stroke-dasharray="2.5 2"/>
+</g>
+
+<!-- LEFT PAN -->
+<g class="xpl">
+  <path d="M46 59 Q56 67 66 59" fill="#c8a040" stroke="#8b6914" stroke-width="1"/>
+  <ellipse cx="56" cy="62" rx="10" ry="3" fill="#8b6914" opacity="0.45"/>
+  <circle cx="52" cy="57" r="2.2" fill="#e8c840" opacity="0.9"/>
+  <circle cx="57" cy="55" r="2.5" fill="#e8c840" opacity="0.85"/>
+  <circle cx="62" cy="57" r="2" fill="#e8c840" opacity="0.8"/>
+</g>
+
+<!-- RIGHT PAN -->
+<g class="xpr">
+  <path d="M78 59 Q88 67 98 59" fill="#c8a040" stroke="#8b6914" stroke-width="1"/>
+  <ellipse cx="88" cy="62" rx="10" ry="3" fill="#8b6914" opacity="0.45"/>
+  <circle cx="84" cy="56" r="2.5" fill="#e8c840" opacity="0.9"/>
+  <circle cx="89" cy="54" r="2.2" fill="#e8c840" opacity="0.85"/>
+  <circle cx="93" cy="57" r="2" fill="#e8c840" opacity="0.8"/>
+  <circle cx="87" cy="59" r="1.6" fill="#e8c840" opacity="0.7"/>
+</g>
+
+<!-- SPINNING RING around scales -->
+<g class="xrs">
+  <circle cx="72" cy="47" r="30" fill="none" stroke="#c8a030" stroke-width="1.6" stroke-dasharray="47 142" stroke-linecap="round" opacity="0.8"/>
+</g>
+<!-- static dashed outer ring -->
+<circle cx="72" cy="47" r="32" fill="none" stroke="#c8bfa8" stroke-width="0.6" stroke-dasharray="2 5" opacity="0.3"/>
+
+</svg>
+</div>
+
+<!-- ── ANGEL DRAG LOGIC ── -->
+<script>
+(function(){
+  const el = document.querySelector('.angel-float');
+  if(!el) return;
+  let dragging=false, ox=0, oy=0, startX=0, startY=0;
+
+  function getPos(){
+    const r = el.getBoundingClientRect();
+    return {left: r.left, top: r.top};
+  }
+
+  function startDrag(cx, cy){
+    dragging = true;
+    const pos = getPos();
+    // switch from bottom/right positioning to top/left
+    el.style.bottom = 'auto';
+    el.style.right  = 'auto';
+    el.style.left   = pos.left + 'px';
+    el.style.top    = pos.top  + 'px';
+    ox = pos.left; oy = pos.top;
+    startX = cx; startY = cy;
+    el.classList.add('dragging');
+  }
+
+  function moveDrag(cx, cy){
+    if(!dragging) return;
+    const dx = cx - startX, dy = cy - startY;
+    let nx = ox + dx, ny = oy + dy;
+    // clamp inside viewport
+    nx = Math.max(0, Math.min(window.innerWidth  - el.offsetWidth,  nx));
+    ny = Math.max(0, Math.min(window.innerHeight - el.offsetHeight, ny));
+    el.style.left = nx + 'px';
+    el.style.top  = ny + 'px';
+  }
+
+  function endDrag(){
+    dragging = false;
+    el.classList.remove('dragging');
+  }
+
+  // Mouse
+  el.addEventListener('mousedown', e=>{
+    e.preventDefault();
+    startDrag(e.clientX, e.clientY);
+  });
+  document.addEventListener('mousemove', e=>{ if(dragging) moveDrag(e.clientX, e.clientY); });
+  document.addEventListener('mouseup', endDrag);
+
+  // Touch
+  el.addEventListener('touchstart', e=>{
+    e.preventDefault();
+    const t = e.touches[0];
+    startDrag(t.clientX, t.clientY);
+  },{passive:false});
+  document.addEventListener('touchmove', e=>{
+    if(!dragging) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    moveDrag(t.clientX, t.clientY);
+  },{passive:false});
+  document.addEventListener('touchend', endDrag);
+})();
+</script>
+</body>
+</html>
